@@ -223,9 +223,9 @@ export async function initDb(): Promise<void> {
 }
 
 async function seedDefaultData(db: Client) {
-  const existing = await db.execute('SELECT COUNT(*) as count FROM templates')
-  const count = Number(existing.rows[0]?.count ?? 0)
-  if (count > 0) return
+  const existingTemplates = await db.execute('SELECT COUNT(*) as count FROM templates')
+  const templateCount = Number(existingTemplates.rows[0]?.count ?? 0)
+  if (templateCount === 0) {
 
   const now = Date.now()
   const templates = [
@@ -285,6 +285,47 @@ async function seedDefaultData(db: Client) {
         JSON.stringify({ builtin: true, version: 1 }),
         now,
         now,
+      ],
+    })
+  }
+  }
+
+  const existingDocs = await db.execute('SELECT COUNT(*) as count FROM documents')
+  const docCount = Number(existingDocs.rows[0]?.count ?? 0)
+  if (docCount === 0) {
+    const now = Date.now()
+    const sampleContent = {
+      type: 'doc',
+      content: [
+        { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Welcome to Beyon.ed' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'This is a sample document to help you get started. You can edit it, duplicate it, or create your own documents from templates.' }] },
+        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'What you can create' }] },
+        { type: 'bulletList', content: [
+          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Lesson notes and worksheets' }] }] },
+          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Question papers and marking schemes' }] }] },
+          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Research papers and academic reports' }] }] },
+        ] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Tip: Use the dashboard Quick Create section to start a new document.' }] },
+      ],
+    }
+
+    await db.execute({
+      sql: `INSERT OR IGNORE INTO documents (id, title, type, status, category, tags, favorites, template_id, template_name, author, institution, created_at, updated_at, content_json, meta_json, created_by, updated_by)
+            VALUES (?, ?, ?, 'draft', ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, 'system', 'system')`,
+      args: [
+        'doc-welcome-sample',
+        'Welcome to Beyon.ed',
+        'lesson-notes',
+        'Education',
+        JSON.stringify(['sample', 'getting-started']),
+        'tpl-lesson-notes',
+        'Lesson Notes',
+        'Beyon.ed',
+        'BEYOND',
+        now,
+        now,
+        JSON.stringify(sampleContent),
+        JSON.stringify({ seeded: true }),
       ],
     })
   }
