@@ -23,6 +23,10 @@ import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import { useToast } from '@/components/ui/Toast'
 
+function formatDate(ts: number): string {
+  return new Date(ts).toLocaleDateString()
+}
+
 function timeAgo(ts: number): string {
   const diff = Date.now() - ts
   const mins = Math.floor(diff / 60000)
@@ -55,10 +59,10 @@ export default function Dashboard() {
           api.publications.list(),
         ])
         if (cancelled) return
-        setDocuments(docsRes.documents ?? [])
-        setTemplates(tplRes.templates ?? [])
-        setExports(expRes.exports ?? [])
-        setPublications(pubRes.publications ?? [])
+        setDocuments(Array.isArray(docsRes) ? docsRes : [])
+        setTemplates(Array.isArray(tplRes) ? tplRes : [])
+        setExports(Array.isArray(expRes) ? expRes : [])
+        setPublications(Array.isArray(pubRes) ? pubRes : [])
       } catch {
         if (!cancelled) toast('Could not load your workspace data.', 'error')
       } finally {

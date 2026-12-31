@@ -2,7 +2,7 @@ import React from 'react'
 import { motion, HTMLMotionProps } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 'dark'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 'dark' | 'green' | 'red' | 'black' | 'white'
 type Size = 'sm' | 'md' | 'lg'
 
 interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children' | 'href'> {
@@ -22,6 +22,12 @@ const variantStyles: Record<Variant, string> = {
   danger: 'bg-danger text-white shadow-sm hover:bg-danger/90',
   outline:
     'bg-transparent text-text border border-border-strong hover:border-accent hover:text-accent hover:bg-accent-soft',
+  green:
+    'bg-accent text-white shadow-sm hover:bg-accent-strong hover:shadow-md active:translate-y-px',
+  red:
+    'bg-danger text-white shadow-sm hover:bg-danger/90 active:translate-y-px',
+  black: 'bg-ink text-white hover:bg-text active:translate-y-px',
+  white: 'bg-white text-ink border border-border hover:bg-surface-2 active:translate-y-px',
 }
 
 const sizeStyles: Record<Size, string> = {

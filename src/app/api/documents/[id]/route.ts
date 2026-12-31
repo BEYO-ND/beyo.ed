@@ -101,5 +101,5 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
   await initDb()
   const db = getDb()
   const result = await db.execute({ sql: 'DELETE FROM documents WHERE id = ?', args: [id] })
-  return NextResponse.json({ ok: (result.rowsAffected[0]?.changes ?? 0) > 0 })
+  return NextResponse.json({ ok: Number(result.rowsAffected ?? 0) > 0 })
 }

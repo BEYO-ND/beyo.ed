@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
   await initDb()
   const formData = await req.formData()
   const file = formData.get('file')
-  const kind = (formData.get('kind') as string) || 'image'
+  const kind = ((formData.get('kind') as string) || 'image') as any
   if (!(file instanceof File)) {
     return NextResponse.json({ error: 'No file uploaded' }, { status: 400 })
   }
@@ -90,10 +90,3 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ asset })
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  await initDb()
-  const db = getDb()
-  const result = await db.execute({ sql: 'DELETE FROM assets WHERE id = ?', args: [id] })
-  return NextResponse.json({ ok: (result.rowsAffected[0]?.changes ?? 0) > 0 })
-}

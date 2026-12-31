@@ -40,7 +40,7 @@ export interface DocumentListParams {
 
 export const api = {
   documents: {
-    list: (params: DocumentListParams = {}) => {
+    list: async (params: DocumentListParams = {}) => {
       const q = new URLSearchParams()
       if (params.status && params.status !== 'all') q.set('status', params.status)
       if (params.type && params.type !== 'all') q.set('type', params.type)
@@ -48,19 +48,28 @@ export const api = {
       if (params.search) q.set('search', params.search)
       if (params.favorites) q.set('favorites', '1')
       const qs = q.toString()
-      return request<Document[]>(`/api/documents${qs ? `?${qs}` : ''}`)
+      const res = await request<{ documents: Document[] } | Document[]>(`/api/documents${qs ? `?${qs}` : ''}`)
+      return Array.isArray(res) ? res : (res.documents ?? [])
     },
-    get: (id: string) => request<Document>(`/api/documents/${id}`),
-    create: (input: Partial<Document> & { type: DocType; title: string }) =>
-      request<Document>('/api/documents', { method: 'POST', body: JSON.stringify(input) }),
-    update: (id: string, patch: Partial<Document>) =>
-      request<Document>(`/api/documents/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+    get: async (id: string) => {
+      const res = await request<{ document: Document } | Document>(`/api/documents/${id}`)
+      return (res as { document?: Document }).document ?? (res as Document)
+    },
+    create: async (input: Partial<Document> & { type: DocType; title: string }) => {
+      const res = await request<{ document: Document } | Document>('/api/documents', { method: 'POST', body: JSON.stringify(input) })
+      return (res as { document?: Document }).document ?? (res as Document)
+    },
+    update: async (id: string, patch: Partial<Document>) => {
+      const res = await request<{ document: Document } | Document>(`/api/documents/${id}`, { method: 'PATCH', body: JSON.stringify(patch) })
+      return (res as { document?: Document }).document ?? (res as Document)
+    },
     remove: (id: string) => request<{ ok: boolean }>(`/api/documents/${id}`, { method: 'DELETE' }),
   },
   versions: {
-    list: (id: string) => request<Array<{ id: string; version: number; savedAt: number; label: string }>>(
-      `/api/documents/${id}/versions`
-    ),
+    list: async (id: string) => {
+      const res = await request<{ versions: Array<{ id: string; version: number; savedAt: number; label: string }> } | Array<{ id: string; version: number; savedAt: number; label: string }>>(`/api/documents/${id}/versions`)
+      return Array.isArray(res) ? res : (res.versions ?? [])
+    },
     create: (id: string, label: string, content: unknown) =>
       request<{ version: number }>(`/api/documents/${id}/versions`, { method: 'POST', body: JSON.stringify({ label, content }) }),
     restore: (id: string, versionId: string) =>

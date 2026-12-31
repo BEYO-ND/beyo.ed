@@ -87,14 +87,14 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
       {iconBtn('Align center', AlignCenter, () => editor.chain().focus().setTextAlign('center').run())}
       {iconBtn('Align right', AlignRight, () => editor.chain().focus().setTextAlign('right').run())}
       {iconBtn('Align justify', AlignJustify, () => editor.chain().focus().setTextAlign('justify').run())}
-      {iconBtn('Heading 1', Heading1, () => editor.chain().focus().toggleHeading(1).run())}
-      {iconBtn('Heading 2', Heading2, () => editor.chain().focus().toggleHeading(2).run())}
-      {iconBtn('Heading 3', Heading3, () => editor.chain().focus().toggleHeading(3).run())}
+      {iconBtn('Heading 1', Heading1, () => editor.chain().focus().toggleHeading({ level: 1 }).run())}
+      {iconBtn('Heading 2', Heading2, () => editor.chain().focus().toggleHeading({ level: 2 }).run())}
+      {iconBtn('Heading 3', Heading3, () => editor.chain().focus().toggleHeading({ level: 3 }).run())}
       {iconBtn('Bullet list', List, () => editor.chain().focus().toggleBulletList().run())}
       {iconBtn('Numbered list', ListOrdered, () => editor.chain().focus().toggleOrderedList().run())}
       {iconBtn('Quote', Quote, () => editor.chain().focus().toggleBlockquote().run())}
       {iconBtn('Code block', Code, () => editor.chain().focus().toggleCodeBlock().run())}
-      {iconBtn('Divider', Minus, () => editor.chain().focus().chain().insertContent({ type: 'horizontalRule' }).run())}
+      {iconBtn('Divider', Minus, () => editor.chain().focus().setHorizontalRule().run())}
       {iconBtn('Link', LinkIcon, () => editor.chain().focus().setLink({ href: linkUrl }).run())}
       {iconBtn('Clear formatting', Eraser, () => editor.chain().focus().clearNodes().run())}
     </div>

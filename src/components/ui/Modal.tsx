@@ -82,7 +82,6 @@ export function ConfirmModal({ open, onClose, onConfirm, title, message, confirm
       open={open}
       onClose={onClose}
       title={title}
-      onCloseOverride={undefined}
       footer={
         <>
           <button

@@ -32,9 +32,9 @@ export default function ExportsPage() {
   useEffect(() => {
     async function load() {
       const [docsRes, expRes] = await Promise.all([api.documents.list({ sort: 'updated' }), api.exports.list()])
-      setDocuments(docsRes.documents ?? [])
-      setExports(expRes.exports ?? [])
-      const first = docsRes.documents ?? []
+      setDocuments(Array.isArray(docsRes) ? docsRes : [])
+      setExports(Array.isArray(expRes) ? expRes : [])
+      const first = Array.isArray(docsRes) ? docsRes : []
       if (first.length > 0) setSelectedDocId(first[0].id)
     }
     load()
@@ -47,14 +47,14 @@ export default function ExportsPage() {
       let fileName = `${doc.title.replace(/[^a-z0-9]+/gi, '-')}-${Date.now()}`
       if (format === 'pdf') {
         window.open(`/print/${doc.id}`, '_blank')
-        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'pdf', fileName, published: false })
+        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'pdf', fileName } as any)
         toast('Print view opened — choose “Save as PDF”.')
         return
       }
       if (format === 'docx') {
         const result = await generateDocxBlob(doc.content as never)
         downloadBlob(result.blob, `${fileName}.docx`)
-        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'docx', fileName: `${fileName}.docx`, size: result.blob.size, published: false })
+        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'docx', fileName: `${fileName}.docx` } as any)
         toast('DOCX generated.')
         return
       }
@@ -62,7 +62,7 @@ export default function ExportsPage() {
         const html = contentToHtml(doc.content as never)
         const blob = new Blob([html], { type: 'text/html' })
         downloadBlob(blob, `${fileName}.html`)
-        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'html', fileName: `${fileName}.html`, size: blob.size, published: false })
+        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'html', fileName: `${fileName}.html` } as any)
         toast('HTML exported.')
         return
       }
@@ -70,7 +70,7 @@ export default function ExportsPage() {
         const md = contentToMarkdown(doc.content as never)
         const blob = new Blob([md], { type: 'text/markdown' })
         downloadBlob(blob, `${fileName}.md`)
-        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'markdown', fileName: `${fileName}.md`, size: blob.size, published: false })
+        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'markdown', fileName: `${fileName}.md` } as any)
         toast('Markdown exported.')
         return
       }
@@ -78,7 +78,7 @@ export default function ExportsPage() {
         const json = JSON.stringify({ template: doc.templateId ?? null, doc: doc.content, meta: doc.meta }, null, 2)
         const blob = new Blob([json], { type: 'application/json' })
         downloadBlob(blob, `${fileName}.json`)
-        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'template-json', fileName: `${fileName}.json`, size: blob.size, published: false })
+        await api.exports.create({ docId: doc.id, docTitle: doc.title, format: 'template-json', fileName: `${fileName}.json` } as any)
         toast('Template JSON exported.')
         return
       }
@@ -187,15 +187,15 @@ function PublicationsSection() {
   const { toast } = useToast()
 
   useEffect(() => {
-    api.publications.list().then((r) => setPublications(r.publications ?? [])).catch(() => undefined)
+    api.publications.list().then((r: any) => setPublications(Array.isArray(r) ? r : (r.publications ?? []))).catch(() => undefined)
   }, [])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!title.trim()) return
     try {
-      const res = await api.publications.create({ title, venue, status: 'draft' })
-      setPublications(res.publications ?? [])
+      const res: any = await api.publications.create({ docId: '', title, venue, status: 'draft' })
+      setPublications(Array.isArray(res) ? res : (res.publications ?? []))
       setTitle('')
       setVenue('')
       toast('Publication submitted for review.')

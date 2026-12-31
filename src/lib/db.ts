@@ -176,14 +176,12 @@ export async function initDb(): Promise<void> {
           default_doc_language TEXT NOT NULL DEFAULT 'en'
         );
         INSERT OR IGNORE INTO app_settings (id, default_template_id, autosave_interval_ms, confirm_before_delete, auto_increment_citations, default_citation_style, default_doc_language) VALUES (1, NULL, 3000, 1, 1, 'apa', 'en');
-      `)()
-      .then(() => console.log('[beyon] SQLite database ready at', DB_PATH))
-      .catch((e: Error) => {
-        initPromise = null
-        throw e
-      })
-    })()
-    return initPromise
+      `)
+      console.log('[beyon] SQLite database ready at', DB_PATH)
+    })().catch((e: Error) => {
+      initPromise = null
+      throw e
+    })
   }
   return initPromise
 }

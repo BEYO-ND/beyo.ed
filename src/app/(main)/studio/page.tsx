@@ -43,8 +43,8 @@ export default function StudioPage() {
     async function load() {
       try {
         const [docsRes, setsRes] = await Promise.all([api.documents.list(), api.questionSets.list()])
-        setDocuments(docsRes.documents ?? [])
-        setQuestionSets(setsRes.questionSets ?? [])
+        setDocuments(Array.isArray(docsRes) ? docsRes : [])
+        setQuestionSets(Array.isArray(setsRes) ? setsRes : ((setsRes as any).questionSets ?? []))
       } finally {
         setLoading(false)
       }
@@ -88,10 +88,10 @@ export default function StudioPage() {
     try {
       if (editingSetId) {
         const updated = await api.questionSets.update(editingSetId, { name: setName, docType: setDocType, questions: cleanQuestions })
-        setQuestionSets((prev) => prev.map((s) => (s.id === editingSetId ? updated.questionSet : s)))
+        setQuestionSets((prev) => prev.map((s) => (s.id === editingSetId ? ((updated as any).questionSet ?? updated) : s)))
       } else {
         const created = await api.questionSets.create({ name: setName, docType: setDocType, questions: cleanQuestions })
-        setQuestionSets((prev) => [created.questionSet, ...prev])
+        setQuestionSets((prev) => [((created as any).questionSet ?? created) as any, ...prev])
       }
       setSetEditorOpen(false)
       toast('Question set saved.')
@@ -109,11 +109,11 @@ export default function StudioPage() {
         content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: setName }] }] },
         meta: { subject: setName, grade: 'Grade 10', academicLevel: 'high-school', durationMinutes: 60 },
       })
-      const setId = created.document.id
+      const setId = ((created as any).document?.id ?? (created as any).id)
       // Link set to document via question set id stored in meta
       void setId
       setSetEditorOpen(false)
-      router.push(`/editor/${created.document.id}`)
+      router.push(`/editor/${((created as any).document?.id ?? (created as any).id)}`)
     } catch {
       toast('Could not create the question paper document.', 'error')
     }

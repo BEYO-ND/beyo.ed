@@ -84,8 +84,7 @@ export function useBeyonEditor(options: {
       editable,
       editorProps: {
         attributes: {
-          document: { class: 'beyon-editor-doc' },
-          paragraph: { class: 'beyon-editor-paragraph' },
+          class: 'beyon-editor-doc',
         },
       },
     },
@@ -101,7 +100,7 @@ export function useBeyonEditor(options: {
     const current = editor.getJSON()
     const same = JSON.stringify(current) === JSON.stringify(incoming ?? null)
     if (!same) {
-      editor.commands.setContent(incoming ?? { type: 'doc', content: [{ type: 'paragraph' }] }, { emitUpdate: false })
+      editor.commands.setContent(incoming ?? { type: 'doc', content: [{ type: 'paragraph' }] }, false)
     }
   }, [editor, content])
 

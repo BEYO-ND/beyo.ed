@@ -26,7 +26,7 @@ export default function TemplatesPage() {
 
   async function load() {
     const res = await api.templates.list()
-    setTemplates(res.templates ?? [])
+    setTemplates(Array.isArray(res) ? res : ((res as any).templates ?? []))
     setLoading(false)
   }
 
@@ -60,15 +60,15 @@ export default function TemplatesPage() {
         components: [],
       },
       cover: {
-        background: theme,
+        theme,
         title: 'TITLE HERE',
         titleColor: '#e4002b',
         subtitle: 'Subtitle',
         subtitleColor: '#b8860b',
-        author: 'Author',
-        authorColor: '#17231f',
-        accent: '#079669',
-      },
+        authorLabel: 'Author',
+        showLogo: true,
+        showSign: false,
+      } as any,
     })
     const doc = await createDocument({ type: docType })
     void doc
@@ -133,7 +133,7 @@ export default function TemplatesPage() {
               <p className="mt-2 text-sm text-text-2">{t.description}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button size="sm" variant="primary" onClick={() => {
-                  createDocument({ type: t.docType }).then((d) => router.push(`/editor/${d.id}`))
+                  createDocument({ type: (t.docType || 'textbook') as never }).then((d) => router.push(`/editor/${d.id}`))
                 }}><Wand2 className="h-3.5 w-3.5" /> Use</Button>
                 {!t.isDefault && (
                   <Button size="sm" variant="outline" onClick={() => setDefault(t)}><Star className="h-3.5 w-3.5" /> Set default</Button>

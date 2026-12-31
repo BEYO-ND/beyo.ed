@@ -369,8 +369,10 @@ export interface Section {
 
 export type BookKind = 'book' | 'paper'
 
+export type CoverTheme = 'nature' | 'ocean' | 'sunset' | 'night' | 'custom'
+
 export interface CoverConfig {
-  theme: string
+  theme: CoverTheme | string
   customImage?: string
   title: string
   titleColor: string

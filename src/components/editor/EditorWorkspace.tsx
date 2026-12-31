@@ -187,7 +187,7 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
   }, [content])
 
   useEffect(() => {
-    api.versions.list(doc.id).then((r) => setVersions(r.versions)).catch(() => undefined)
+    api.versions.list(doc.id).then((r) => setVersions(r)).catch(() => undefined)
   }, [doc.id])
 
   const wordStats = useMemo(() => {
@@ -209,9 +209,8 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
       savedJsonRef.current = JSON.stringify(content)
       setSaveState('saved')
       setLastSavedAt(Date.now())
-      const res = await api.versions.create(doc.id, `Manual save ${new Date().toLocaleTimeString()}`, content)
-      api.versions.list(doc.id).then((r) => setVersions(r.versions))
-      void res
+      await api.versions.create(doc.id, `Manual save ${new Date().toLocaleTimeString()}`, content)
+      api.versions.list(doc.id).then((r) => setVersions(r)).catch(() => undefined)
       toast('Manual save complete.')
     } catch {
       setSaveState('error')
@@ -352,8 +351,8 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
                       await api.versions.restore(doc.id, v.id)
                       toast('Version restored.')
                       const updated = await api.documents.get(doc.id)
-                      setContent(updated.document.content as never)
-                      savedJsonRef.current = JSON.stringify(updated.document.content ?? null)
+                      setContent(updated.content as never)
+                      savedJsonRef.current = JSON.stringify(updated.content ?? null)
                     } catch {
                       toast('Restore failed.', 'error')
                     }

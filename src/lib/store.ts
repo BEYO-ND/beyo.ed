@@ -6,12 +6,17 @@ import type {
   CoverConfig,
   InnerConfig,
   Section,
-  StoreData,
-  Template,
+  TemplateV1,
 } from './types'
 import { uid } from './types'
 
 const STORE_KEY = 'beyoned:platform:v1'
+
+interface LegacyStoreData {
+  version: number
+  books: Book[]
+  templates: TemplateV1[]
+}
 
 // ─── Default template (matches the sample "MATHEMATICS" nature book) ─────────
 
@@ -35,7 +40,7 @@ export const DEFAULT_INNER: InnerConfig = {
   showPageNumbers: true,
 }
 
-const builtinTemplates: Template[] = [
+const builtinTemplates: TemplateV1[] = [
   {
     id: 'tpl-nature-default',
     name: 'Nature Green',
@@ -152,7 +157,7 @@ function seedBook(): Book {
   }
 }
 
-function seedStore(): StoreData {
+function seedStore(): LegacyStoreData {
   return {
     version: 1,
     books: [seedBook()],
@@ -162,7 +167,7 @@ function seedStore(): StoreData {
 
 // ─── Persistence helpers (SSR-safe) ──────────────────────────────────────────
 
-export function loadStore(): StoreData {
+export function loadStore(): LegacyStoreData {
   if (typeof window === 'undefined') return seedStore()
   try {
     const raw = window.localStorage.getItem(STORE_KEY)
@@ -171,18 +176,22 @@ export function loadStore(): StoreData {
       window.localStorage.setItem(STORE_KEY, JSON.stringify(fresh))
       return fresh
     }
-    const parsed = JSON.parse(raw) as StoreData
+    const parsed = JSON.parse(raw) as Partial<LegacyStoreData>
     // Make sure builtin templates always exist exactly once.
-    const custom = parsed.templates.filter((t) => !builtinTemplates.some((b) => b.id === t.id))
-    parsed.templates = [...builtinTemplates, ...custom]
-    parsed.books = parsed.books ?? []
-    return parsed
+    const templates = Array.isArray(parsed.templates) ? (parsed.templates as TemplateV1[]) : []
+    const custom = templates.filter((t) => !builtinTemplates.some((b) => b.id === t.id))
+    const books = Array.isArray(parsed.books) ? (parsed.books as Book[]) : []
+    return {
+      version: typeof parsed.version === 'number' ? parsed.version : 1,
+      books,
+      templates: [...builtinTemplates, ...custom],
+    }
   } catch {
     return seedStore()
   }
 }
 
-export function saveStore(data: StoreData) {
+export function saveStore(data: LegacyStoreData) {
   if (typeof window === 'undefined') return
   try {
     window.localStorage.setItem(STORE_KEY, JSON.stringify(data))
@@ -230,7 +239,7 @@ export function duplicateBook(id: string): Book | undefined {
   return copy
 }
 
-export function createBook(template: Template): Book {
+export function createBook(template: TemplateV1): Book {
   const now = Date.now()
   const book: Book = {
     id: uid(),
@@ -251,20 +260,20 @@ export function createBook(template: Template): Book {
   return book
 }
 
-export function getTemplate(id: string): Template | undefined {
+export function getTemplate(id: string): TemplateV1 | undefined {
   return loadStore().templates.find((t) => t.id === id)
 }
 
-export function getDefaultTemplate(): Template {
+export function getDefaultTemplate(): TemplateV1 {
   const data = loadStore()
   return data.templates.find((t) => t.isDefault) ?? data.templates[0]
 }
 
 export function saveTemplate(
-  tmpl: Omit<Template, 'id' | 'builtin'> & { id?: string; builtin?: boolean }
-): Template {
+  tmpl: Omit<TemplateV1, 'id' | 'builtin'> & { id?: string; builtin?: boolean }
+): TemplateV1 {
   const data = loadStore()
-  const base: Template = {
+  const base: TemplateV1 = {
     id: tmpl.id ?? uid(),
     name: tmpl.name,
     description: tmpl.description,

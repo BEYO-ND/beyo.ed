@@ -18,7 +18,7 @@ import {
   Plus,
   ListOrdered,
 } from 'lucide-react'
-import type { Book, CoverTheme, Template } from '@/lib/types'
+import type { Book, CoverTheme, TemplateV1 } from '@/lib/types'
 import { uid } from '@/lib/types'
 import {
   loadStore,
@@ -48,7 +48,7 @@ function BuilderInner() {
   const [book, setBook] = useState<Book | null>(null)
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('cover')
-  const [templates, setTemplates] = useState<Template[]>([])
+  const [templates, setTemplates] = useState<TemplateV1[]>([])
 
   useEffect(() => {
     const data = loadStore()
@@ -125,7 +125,7 @@ function BuilderInner() {
     patchCover({ customImage: dataUrl, theme: 'custom' })
   }
 
-  function applyTemplate(t: Template) {
+  function applyTemplate(t: TemplateV1) {
     patchCover(JSON.parse(JSON.stringify(t.cover)))
     patchInner(JSON.parse(JSON.stringify(t.inner)))
     patch({ templateId: t.id })
@@ -609,9 +609,9 @@ function TemplateDropdown({
   current,
   onApply,
 }: {
-  templates: Template[]
+  templates: TemplateV1[]
   current: string
-  onApply: (t: Template) => void
+  onApply: (t: TemplateV1) => void
 }) {
   const [open, setOpen] = useState(false)
   const sorted = [...templates].sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
@@ -621,7 +621,7 @@ function TemplateDropdown({
       <Button variant="white" size="sm" onClick={() => setOpen(!open)}>
         <span className="inline-flex items-center gap-2">
           <Sparkles className="h-4 w-4" />
-          {active ? `Template: ${active.name}` : 'Apply template'}
+          {active ? `TemplateV1: ${active.name}` : 'Apply template'}
         </span>
       </Button>
       {open && (
@@ -643,7 +643,7 @@ function TemplateDropdown({
               >
                 <span>
                   <span className="block font-bold text-black">{t.name}</span>
-                  <span className="block text-xs text-gray-500">{t.isDefault ? 'Default template' : 'Template'}</span>
+                  <span className="block text-xs text-gray-500">{t.isDefault ? 'Default template' : 'TemplateV1'}</span>
                 </span>
                 {t.id === current ? <Check className="h-4 w-4 text-green" /> : null}
               </button>
@@ -681,7 +681,7 @@ function SaveTemplateButton({ onSave }: { onSave: (o: { name: string; descriptio
               Saves the current cover &amp; inner-page styling. Content (questions) is not saved.
             </p>
             <div className="space-y-3">
-              <Field label="Template name">
+              <Field label="TemplateV1 name">
                 <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="e.g. Grade 10 Maths — Nature" />
               </Field>
               <Field label="Description">

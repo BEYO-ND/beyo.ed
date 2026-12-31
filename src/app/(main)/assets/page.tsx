@@ -24,7 +24,7 @@ export default function AssetsPage() {
 
   async function load() {
     const res = await api.assets.list({ kind: kind === 'all' ? undefined : kind, search })
-    setAssets(res.assets ?? [])
+    setAssets(Array.isArray(res) ? res : ((res as any).assets ?? []))
     setLoading(false)
   }
 

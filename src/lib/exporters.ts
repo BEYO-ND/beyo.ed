@@ -1,4 +1,4 @@
-import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx'
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, UnderlineType } from 'docx'
 import type { CitationStyleId, Reference } from './types'
 import { generateBibliography } from './citations'
 
@@ -8,7 +8,7 @@ export interface ExportFormatResult {
   mime: string
 }
 
-export const HEADING_STYLES: Record<number, unknown> = {
+export const HEADING_STYLES: Record<number, (typeof HeadingLevel)[keyof typeof HeadingLevel]> = {
   1: HeadingLevel.HEADING_1,
   2: HeadingLevel.HEADING_2,
   3: HeadingLevel.HEADING_3,
@@ -57,11 +57,13 @@ export function contentToHtml(doc: Record<string, unknown> | null): string {
       return `<p>${boldOpen}${inner}${boldClose}</p>`
     }
     if (type === 'bulletList') {
-      const items = ((obj.content as unknown) ?? []).map((li) => `<li>${renderNode((li as { content?: unknown })?.content ?? [], marks)}</li>`).join('')
+      const list = Array.isArray(obj.content) ? obj.content : []
+      const items = list.map((li) => `<li>${renderNode((li as { content?: unknown })?.content ?? [], marks)}</li>`).join('')
       return `<ul>${items}</ul>`
     }
     if (type === 'orderedList') {
-      const items = ((obj.content as unknown) ?? []).map((li) => `<li>${renderNode((li as { content?: unknown })?.content ?? [], marks)}</li>`).join('')
+      const list = Array.isArray(obj.content) ? obj.content : []
+      const items = list.map((li) => `<li>${renderNode((li as { content?: unknown })?.content ?? [], marks)}</li>`).join('')
       return `<ol>${items}</ol>`
     }
     if (type === 'blockquote') return `<blockquote>${renderNode((obj.content as unknown) ?? [], marks)}</blockquote>`
@@ -100,7 +102,7 @@ export function contentToMarkdown(doc: Record<string, unknown> | null): string {
 }
 
 export async function generateDocxBlob(doc: Record<string, unknown> | null): Promise<ExportFormatResult> {
-  const children: unknown[] = []
+  const children: Paragraph[] = []
   const blocks = (doc as { content?: unknown } | null)?.content
   const walk = (node: unknown) => {
     if (Array.isArray(node)) return node.forEach(walk)
@@ -123,7 +125,7 @@ export async function generateDocxBlob(doc: Record<string, unknown> | null): Pro
   walk(blocks)
   const d = new Document({ sections: [{ children }] })
   const buffer = await Packer.toBuffer(d)
-  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
+  const blob = new Blob([new Uint8Array(buffer) as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
   return { blob, fileName: 'beyond-export.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }
 }
 
@@ -145,7 +147,7 @@ function flattenToRuns(node: unknown, marks: Record<string, unknown> = {}): Text
           bold: Boolean(m.bold),
           italics: Boolean(m.italic),
           strike: Boolean(m.strike),
-          underline: Boolean(m.underline),
+          underline: m.underline ? { type: UnderlineType.SINGLE } : undefined,
           subScript: Boolean(m.subscript),
           superScript: Boolean(m.superscript),
           color: typeof m.color === 'string' ? m.color.replace('#', '') : undefined,
@@ -178,7 +180,7 @@ export async function generateBibliographyText(
   citedRefIds: string[]
 ): Promise<string> {
   const cited = refs.filter((r) => citedRefIds.includes(r.id))
-  const entries = generateBibliography(cited, style, citedRefIds)
+  const entries = generateBibliography(cited, style, cited.map((_, i) => i))
   const lines = entries.map((e) => e.text)
   if (style === 'ieee') {
     let n = 1

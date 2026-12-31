@@ -8,6 +8,7 @@ interface ToggleProps {
   onChange: (v: boolean) => void
   label?: string
   description?: string
+  className?: string
 }
 
 export default function Toggle({ checked, onChange, label, description, className }: ToggleProps) {

@@ -20,7 +20,7 @@ function EditorInner() {
     async function load() {
       try {
         const res = await api.documents.get(params.id)
-        if (!cancelled) setDoc(res.document)
+        if (!cancelled) setDoc(res)
       } catch {
         if (!cancelled) toast('Document not found in the local library.', 'error')
       } finally {

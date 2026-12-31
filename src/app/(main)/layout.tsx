@@ -1,13 +1,15 @@
 'use client'
 
-import React from 'react'
+import React, { Suspense } from 'react'
 import AppShell from '@/components/shell/AppShell'
 import { ToastProvider } from '@/components/ui/Toast'
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <ToastProvider>
-      <AppShell>{children}</AppShell>
+      <Suspense fallback={<div className="min-h-screen bg-bg" />}>
+        <AppShell>{children}</AppShell>
+      </Suspense>
     </ToastProvider>
   )
 }

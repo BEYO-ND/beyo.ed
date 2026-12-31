@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { CITATION_STYLES } from '@/lib/api'
-import { initDb } from '@/lib/db'
 import { useToast } from '@/components/ui/Toast'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
@@ -19,12 +18,12 @@ export default function SettingsPage() {
   const [restoreFile, setRestoreFile] = useState<File | null>(null)
 
   useEffect(() => {
-    api.settings.get().then((r) => setSettings(r.settings)).catch(() => undefined)
+    api.settings.get().then((r) => setSettings((r as any).settings ?? r)).catch(() => undefined)
   }, [])
 
   async function save(patch: Partial<AppSettings>) {
     const res = await api.settings.update(patch)
-    setSettings(res.settings)
+    setSettings((res as any).settings ?? res)
     toast('Settings saved.')
   }
 
@@ -111,7 +110,7 @@ export default function SettingsPage() {
       <Card>
         <h2 className="mb-4 font-display text-xl font-semibold tracking-tight text-ink">Storage</h2>
         <p className="text-sm text-text-2">The application keeps data in the local SQLite database and file storage under the project data directory.</p>
-        <Button variant="outline" size="sm" onClick={async () => { await initDb(); toast('Database initialised.') }}>Re-run database initialisation</Button>
+        <p className="text-xs text-text-2">Database is initialised automatically when the local API is used.</p>
       </Card>
     </div>
   )

@@ -47,7 +47,7 @@ export default function LibraryPage() {
     async function load() {
       try {
         const res = await api.documents.list({ sort })
-        setDocuments(res.documents ?? [])
+        setDocuments(Array.isArray(res) ? res : ((res as any).documents ?? []))
       } catch {
         toast('Failed to load the library.', 'error')
       } finally {
@@ -99,7 +99,7 @@ export default function LibraryPage() {
     if (!title) return
     try {
       const updated = await api.documents.update(doc.id, { title })
-      setDocuments((prev) => prev.map((d) => (d.id === doc.id ? updated.document : d)))
+      setDocuments((prev) => prev.map((d) => (d.id === doc.id ? updated : d)))
       setRenaming(null)
       toast('Document renamed.')
     } catch {

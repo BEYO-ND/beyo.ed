@@ -473,7 +473,7 @@ export const COVER_THEMES: { id: CoverTheme; name: string; tagline: string }[] =
   { id: 'custom', name: 'Custom image', tagline: 'Upload your own artwork' },
 ]
 
-export default function CoverArt({ theme }: { theme: CoverTheme }) {
+export default function CoverArt({ theme }: { theme: CoverTheme | string }) {
   if (theme === 'custom') return null
   return (
     <svg
@@ -529,7 +529,7 @@ export default function CoverArt({ theme }: { theme: CoverTheme }) {
           <stop offset="1" stopColor="#2b4374" />
         </linearGradient>
       </defs>
-      {SCENES[theme]()}
+      {(SCENES as Record<string, () => React.ReactNode>)[theme]?.()}
     </svg>
   )
 }

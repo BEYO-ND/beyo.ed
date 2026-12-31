@@ -42,10 +42,3 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ export: { id } })
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  await initDb()
-  const db = getDb()
-  await db.execute({ sql: 'DELETE FROM exports WHERE id = ?', args: [id] })
-  return NextResponse.json({ ok: true })
-}

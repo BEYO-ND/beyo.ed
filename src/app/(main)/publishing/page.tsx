@@ -40,10 +40,10 @@ export default function PublishingPage() {
           api.publications.list(),
           api.citations.list(),
         ])
-        setDocuments(docsRes.documents ?? [])
-        setReferences(refsRes.references ?? [])
-        setPublications(pubsRes.publications ?? [])
-        setCitations(citesRes.citations ?? [])
+        setDocuments(Array.isArray(docsRes) ? docsRes : [])
+        setReferences(Array.isArray(refsRes) ? refsRes : ((refsRes as any).references ?? []))
+        setPublications(Array.isArray(pubsRes) ? pubsRes : ((pubsRes as any).publications ?? []))
+        setCitations(Array.isArray(citesRes) ? citesRes : ((citesRes as any).citations ?? []))
       } finally {
         setLoading(false)
       }
@@ -65,7 +65,7 @@ export default function PublishingPage() {
   const numbers = useMemo(() => computeCitationNumbers(references, citedRefIds), [references, citedRefIds])
   const groups = useMemo(() => buildCitationGroups(references, style, citedRefIds), [references, style, citedRefIds])
   const bibliography: BibliographyEntry[] = useMemo(
-    () => generateBibliography(citedRefs, style, citedRefIds),
+    () => generateBibliography(citedRefs, style, citedRefs.map((_, i) => i)),
     [citedRefs, style, citedRefIds]
   )
   const bibText = useMemo(() => {
@@ -138,7 +138,7 @@ export default function PublishingPage() {
         quote: citationQuote || undefined,
         page: citationPage ? Number(citationPage) : undefined,
       })
-      setCitations((prev) => [{ id: created.citation.id, referenceId: citationRefId, docId: citationDocId || undefined, quote: citationQuote || undefined, page: citationPage ? Number(citationPage) : undefined }, ...prev])
+      setCitations((prev) => [{ id: ((created as any).citation?.id ?? (created as any).id), referenceId: citationRefId, docId: citationDocId || undefined, quote: citationQuote || undefined, page: citationPage ? Number(citationPage) : undefined }, ...prev])
       toast('Citation inserted.')
     } catch {
       toast('Could not insert the citation.', 'error')
