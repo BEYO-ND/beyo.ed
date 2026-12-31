@@ -23,6 +23,7 @@ import {
   Palette,
   Quote,
   Redo2,
+  Scissors,
   Strikethrough,
   Subscript,
   Superscript,
@@ -149,6 +150,7 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
         editor.chain().focus().toggleCodeBlock(language ? { language } : undefined).run()
       })}
       {iconBtn('Divider', Minus, () => editor.chain().focus().setHorizontalRule().run())}
+      {iconBtn('Page break', Scissors, () => (editor.chain().focus() as any).insertPageBreak().run())}
       {iconBtn('Table', TableIcon, () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())}
       {iconBtn('Add row', List, () => editor.chain().focus().addRowAfter().run())}
       {iconBtn('Add column', ListOrdered, () => editor.chain().focus().addColumnAfter().run())}

@@ -15,7 +15,7 @@ import History from '@tiptap/extension-history'
 import Superscript from '@tiptap/extension-superscript'
 import Subscript from '@tiptap/extension-subscript'
 import Image from '@tiptap/extension-image'
-import { Mark } from '@tiptap/core'
+import { Mark, Node } from '@tiptap/core'
 import type { Editor } from '@tiptap/core'
 
 const FontSizeMark = Mark.create({
@@ -45,6 +45,27 @@ const BackgroundColorMark = Mark.create({
   },
 })
 
+const PageBreak = Node.create({
+  name: 'pageBreak',
+  group: 'block',
+  atom: true,
+  selectable: true,
+  parseHTML() {
+    return [{ tag: 'div[data-page-break]' }]
+  },
+  renderHTML() {
+    return ['div', { 'data-page-break': 'true', class: 'page-break' }, ['span', { class: 'page-break-label' }, 'Page break']]
+  },
+  addCommands() {
+    return {
+      insertPageBreak:
+        () =>
+        ({ commands }) =>
+          commands.insertContent({ type: this.name }),
+    } as any
+  },
+})
+
 const editorExtensions = [
   StarterKit,
   Underline,
@@ -59,6 +80,7 @@ const editorExtensions = [
   Superscript,
   Subscript,
   Image.configure({ inline: false, allowBase64: true }),
+  PageBreak,
   FontSizeMark,
   TextColorMark,
   BackgroundColorMark,
