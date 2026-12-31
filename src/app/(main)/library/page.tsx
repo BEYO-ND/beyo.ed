@@ -27,6 +27,7 @@ export default function LibraryPage() {
   const [status, setStatus] = useState<DocStatus | 'all'>('all')
   const [type, setType] = useState<DocType | 'all'>('all')
   const [category, setCategory] = useState('all')
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [sort, setSort] = useState<'updated' | 'created' | 'title'>('updated')
   const [view, setView] = useState<ViewMode>('grid')
   const [deleting, setDeleting] = useState<Document | null>(null)
@@ -52,6 +53,7 @@ export default function LibraryPage() {
     if (status !== 'all') list = list.filter((d) => d.status === status)
     if (type !== 'all') list = list.filter((d) => d.type === type)
     if (category !== 'all') list = list.filter((d) => d.category === category)
+    if (favoritesOnly) list = list.filter((d) => d.favorites)
     const q = search.trim().toLowerCase()
     if (q) {
       list = list.filter(
@@ -66,12 +68,16 @@ export default function LibraryPage() {
     else if (sort === 'created') sorted.sort((a, b) => b.createdAt - a.createdAt)
     else sorted.sort((a, b) => b.updatedAt - a.updatedAt)
     return sorted
-  }, [documents, search, status, type, category, sort])
+  }, [documents, search, status, type, category, favoritesOnly, sort])
 
   const categories = useMemo(() => {
     const set = new Set<string>()
     documents.forEach((d) => set.add(d.category))
     return ['all', ...Array.from(set).sort()]
+  }, [documents])
+
+  const docTypes = useMemo(() => {
+    return Array.from(new Set(documents.map((d) => d.type))).sort()
   }, [documents])
 
   async function remove(doc: Document) {
@@ -176,6 +182,11 @@ export default function LibraryPage() {
           className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text"
         >
           <option value="all">All types</option>
+          {docTypes.map((t) => (
+            <option key={t} value={t}>
+              {t.replace(/-/g, ' ')}
+            </option>
+          ))}
         </select>
         <select
           value={category}
@@ -197,6 +208,14 @@ export default function LibraryPage() {
           <option value="created">Recently created</option>
           <option value="title">Title A–Z</option>
         </select>
+        <label className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text">
+          <input
+            type="checkbox"
+            checked={favoritesOnly}
+            onChange={(e) => setFavoritesOnly(e.target.checked)}
+          />
+          <Star className="h-4 w-4 text-amber-400" /> Favorites
+        </label>
         <div className="flex rounded-xl border border-border">
           <button
             type="button"
