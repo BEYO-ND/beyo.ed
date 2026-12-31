@@ -109,10 +109,26 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
       {iconBtn('Strikethrough', Strikethrough, () => editor.chain().toggleMark('strike').run())}
       {iconBtn('Superscript', Superscript, () => editor.chain().focus().toggleSuperscript().run())}
       {iconBtn('Subscript', Subscript, () => editor.chain().focus().toggleSubscript().run())}
-      {iconBtn('Text color', Palette, () => editor.chain().focus().setMark('textColor', { color: '#e4002b' }).run())}
-      {iconBtn('Highlight', Highlighter, () => editor.chain().focus().toggleMark('highlight', { color: '#ffe58f' }).run())}
-      {iconBtn('Font size', Type, () => editor.chain().focus().setMark('fontSize', { fontSize: '22px' }).run())}
-      {iconBtn('Font family', Type, () => editor.chain().focus().setFontFamily('Georgia, serif').run())}
+      {iconBtn('Text color', Palette, () => {
+        const color = window.prompt('Text color (hex)', '#e4002b')
+        if (!color) return
+        editor.chain().focus().setMark('textColor', { color: color.trim() }).run()
+      })}
+      {iconBtn('Highlight', Highlighter, () => {
+        const color = window.prompt('Highlight color (hex)', '#ffe58f')
+        if (!color) return
+        editor.chain().focus().toggleMark('highlight', { color: color.trim() }).run()
+      })}
+      {iconBtn('Font size', Type, () => {
+        const size = window.prompt('Font size (e.g. 16px, 20px)', '20px')
+        if (!size) return
+        editor.chain().focus().setMark('fontSize', { fontSize: size.trim() }).run()
+      })}
+      {iconBtn('Font family', Type, () => {
+        const family = window.prompt('Font family', 'Georgia, serif')
+        if (!family) return
+        editor.chain().focus().setFontFamily(family.trim()).run()
+      })}
       <span className="mx-1 h-6 w-px bg-border" />
       {iconBtn('Align left', AlignLeft, () => editor.chain().focus().setTextAlign('left').run())}
       {iconBtn('Align center', AlignCenter, () => editor.chain().focus().setTextAlign('center').run())}
