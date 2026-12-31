@@ -131,7 +131,16 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
       {iconBtn('Add column', ListOrdered, () => editor.chain().focus().addColumnAfter().run())}
       {iconBtn('Delete table', Eraser, () => editor.chain().focus().deleteTable().run())}
       {iconBtn('Image', ImageIcon, insertImage)}
-      {iconBtn('Link', LinkIcon, () => editor.chain().focus().setLink({ href: linkUrl }).run())}
+      {iconBtn('Link', LinkIcon, () => {
+        const prev = editor.getAttributes('link').href as string | undefined
+        const url = window.prompt('Link URL (leave empty to remove)', prev ?? 'https://')
+        if (url === null) return
+        if (!url.trim()) {
+          editor.chain().focus().extendMarkRange('link').unsetLink().run()
+          return
+        }
+        editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run()
+      })}
       {iconBtn('Clear formatting', Eraser, () => editor.chain().focus().clearNodes().run())}
     </div>
   )
