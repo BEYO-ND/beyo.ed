@@ -44,6 +44,11 @@ export function contentToHtml(doc: Record<string, unknown> | null): string {
     const attrs = (obj.attrs ?? {}) as Record<string, unknown>
     const level = Number(attrs.level ?? 2)
     if (type === 'text') return renderInline(node, marks)
+    if (type === 'image') {
+      const src = String(attrs.src ?? '')
+      const alt = String(attrs.alt ?? '')
+      return `<figure style="margin:12px 0"><img src="${esc(src)}" alt="${esc(alt)}" style="max-width:100%;height:auto;border-radius:8px" /></figure>`
+    }
     if (type.startsWith('heading')) {
       const tag = `h${Math.min(6, Math.max(1, level))}`
       const inner = renderNode((obj.content as unknown) ?? [], marks)
