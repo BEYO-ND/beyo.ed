@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import type { Asset, AssetKind } from '@/lib/types'
 
@@ -25,7 +26,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const db = getDb()
   const result = await db.execute({ sql: 'SELECT * FROM assets WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Asset not found' }, { status: 404 })
+  if (!row) return apiNotFound('Asset not found')
   return NextResponse.json({ asset: mapAsset(row) })
 }
 
@@ -35,7 +36,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = await req.json().catch(() => ({}))
   const db = getDb()
   const existing = await db.execute({ sql: 'SELECT id FROM assets WHERE id = ?', args: [id] })
-  if (existing.rows.length === 0) return NextResponse.json({ error: 'Asset not found' }, { status: 404 })
+  if (existing.rows.length === 0) return apiNotFound('Asset not found')
 
   await db.execute({
     sql: `UPDATE assets SET
@@ -55,7 +56,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const result = await db.execute({ sql: 'SELECT * FROM assets WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Asset not found' }, { status: 404 })
+  if (!row) return apiNotFound('Asset not found')
   return NextResponse.json({ asset: mapAsset(row) })
 }
 
@@ -64,7 +65,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   await initDb()
   const db = getDb()
   const existing = await db.execute({ sql: 'SELECT id FROM assets WHERE id = ?', args: [id] })
-  if (existing.rows.length === 0) return NextResponse.json({ error: 'Asset not found' }, { status: 404 })
+  if (existing.rows.length === 0) return apiNotFound('Asset not found')
   await db.execute({ sql: 'DELETE FROM assets WHERE id = ?', args: [id] })
   return NextResponse.json({ ok: true })
 }

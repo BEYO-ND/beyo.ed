@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import type { Template } from '@/lib/types'
 
@@ -25,7 +26,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const db = getDb()
   const result = await db.execute({ sql: 'SELECT * FROM templates WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Template not found' }, { status: 404 })
+  if (!row) return apiNotFound('Template not found')
   return NextResponse.json({ template: mapTemplate(row) })
 }
 
@@ -36,10 +37,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const db = getDb()
 
   const existing = await db.execute({ sql: 'SELECT id FROM templates WHERE id = ?', args: [id] })
-  if (existing.rows.length === 0) return NextResponse.json({ error: 'Template not found' }, { status: 404 })
+  if (existing.rows.length === 0) return apiNotFound('Template not found')
 
   if (body.name !== undefined && !String(body.name).trim()) {
-    return NextResponse.json({ error: 'Template name cannot be empty' }, { status: 400 })
+    return apiBadRequest('Template name cannot be empty')
   }
 
   const nextIsDefault = body.isDefault === undefined ? null : body.isDefault ? 1 : 0
@@ -73,7 +74,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const result = await db.execute({ sql: 'SELECT * FROM templates WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Template not found' }, { status: 404 })
+  if (!row) return apiNotFound('Template not found')
   return NextResponse.json({ template: mapTemplate(row) })
 }
 
@@ -83,8 +84,8 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const db = getDb()
   const existing = await db.execute({ sql: 'SELECT id, builtin FROM templates WHERE id = ?', args: [id] })
   const row = existing.rows[0]
-  if (!row) return NextResponse.json({ error: 'Template not found' }, { status: 404 })
-  if (Number(row.builtin) === 1) return NextResponse.json({ error: 'Built-in templates cannot be deleted' }, { status: 400 })
+  if (!row) return apiNotFound('Template not found')
+  if (Number(row.builtin) === 1) return apiBadRequest('Built-in templates cannot be deleted')
 
   await db.execute({ sql: 'DELETE FROM templates WHERE id = ?', args: [id] })
   return NextResponse.json({ ok: true })

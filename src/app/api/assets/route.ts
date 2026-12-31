@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import { uid } from '@/lib/types'
 import type { Asset, AssetKind } from '@/lib/types'
@@ -52,10 +53,10 @@ export async function POST(req: NextRequest) {
   const file = formData.get('file')
   const kind = ((formData.get('kind') as string) || 'image') as any
   if (!(file instanceof File)) {
-    return NextResponse.json({ error: 'No file uploaded' }, { status: 400 })
+    return apiBadRequest('No file uploaded')
   }
   if (!file.type.startsWith('image/') && kind === 'image') {
-    return NextResponse.json({ error: 'Only image files are allowed' }, { status: 400 })
+    return apiBadRequest('Only image files are allowed')
   }
   if (file.size > MAX_SIZE) {
     return NextResponse.json({ error: 'File exceeds the 15 MB limit' }, { status: 413 })

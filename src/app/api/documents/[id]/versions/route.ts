@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import { uid } from '@/lib/types'
 
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const db = getDb()
   const doc = await db.execute({ sql: 'SELECT id FROM documents WHERE id = ?', args: [id] })
   if (doc.rows.length === 0)
-    return NextResponse.json({ error: 'Document not found' }, { status: 404 })
+    return apiNotFound('Document not found')
 
   const content = body.content ?? {}
   const version = (

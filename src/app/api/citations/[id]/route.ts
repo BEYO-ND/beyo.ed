@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 
 function mapCitation(row: any) {
@@ -18,7 +19,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const db = getDb()
   const result = await db.execute({ sql: 'SELECT * FROM citations WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Citation not found' }, { status: 404 })
+  if (!row) return apiNotFound('Citation not found')
   return NextResponse.json({ citation: mapCitation(row) })
 }
 
@@ -28,7 +29,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = await req.json().catch(() => ({}))
   const db = getDb()
   const existing = await db.execute({ sql: 'SELECT id FROM citations WHERE id = ?', args: [id] })
-  if (existing.rows.length === 0) return NextResponse.json({ error: 'Citation not found' }, { status: 404 })
+  if (existing.rows.length === 0) return apiNotFound('Citation not found')
 
   await db.execute({
     sql: `UPDATE citations SET reference_id = COALESCE(?, reference_id), doc_id = COALESCE(?, doc_id), quote = COALESCE(?, quote), page = COALESCE(?, page) WHERE id = ?`,
@@ -43,7 +44,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const result = await db.execute({ sql: 'SELECT * FROM citations WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Citation not found' }, { status: 404 })
+  if (!row) return apiNotFound('Citation not found')
   return NextResponse.json({ citation: mapCitation(row) })
 }
 
@@ -52,7 +53,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   await initDb()
   const db = getDb()
   const existing = await db.execute({ sql: 'SELECT id FROM citations WHERE id = ?', args: [id] })
-  if (existing.rows.length === 0) return NextResponse.json({ error: 'Citation not found' }, { status: 404 })
+  if (existing.rows.length === 0) return apiNotFound('Citation not found')
   await db.execute({ sql: 'DELETE FROM citations WHERE id = ?', args: [id] })
   return NextResponse.json({ ok: true })
 }

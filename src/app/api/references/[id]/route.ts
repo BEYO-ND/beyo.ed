@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import type { Reference, ReferenceType } from '@/lib/types'
 
@@ -29,7 +30,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const db = getDb()
   const result = await db.execute({ sql: 'SELECT * FROM references WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Reference not found' }, { status: 404 })
+  if (!row) return apiNotFound('Reference not found')
   return NextResponse.json({ reference: mapReference(row) })
 }
 
@@ -39,7 +40,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = await req.json().catch(() => ({}))
   const db = getDb()
   const existing = await db.execute({ sql: 'SELECT id FROM references WHERE id = ?', args: [id] })
-  if (existing.rows.length === 0) return NextResponse.json({ error: 'Reference not found' }, { status: 404 })
+  if (existing.rows.length === 0) return apiNotFound('Reference not found')
 
   await db.execute({
     sql: `UPDATE references SET type = COALESCE(?, type), title = COALESCE(?, title), authors_json = COALESCE(?, authors_json), year = COALESCE(?, year), publisher = COALESCE(?, publisher), volume = COALESCE(?, volume), issue = COALESCE(?, issue), pages = COALESCE(?, pages), doi = COALESCE(?, doi), isbn = COALESCE(?, isbn), url = COALESCE(?, url), edition = COALESCE(?, edition), verified = COALESCE(?, verified), citation_key = COALESCE(?, citation_key) WHERE id = ?`,
@@ -63,7 +64,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   })
   const result = await db.execute({ sql: 'SELECT * FROM references WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Reference not found' }, { status: 404 })
+  if (!row) return apiNotFound('Reference not found')
   return NextResponse.json({ reference: mapReference(row) })
 }
 
@@ -72,7 +73,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   await initDb()
   const db = getDb()
   const existing = await db.execute({ sql: 'SELECT id FROM references WHERE id = ?', args: [id] })
-  if (existing.rows.length === 0) return NextResponse.json({ error: 'Reference not found' }, { status: 404 })
+  if (existing.rows.length === 0) return apiNotFound('Reference not found')
   await db.execute({ sql: 'DELETE FROM references WHERE id = ?', args: [id] })
   return NextResponse.json({ ok: true })
 }

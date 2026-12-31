@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import { uid } from '@/lib/types'
 import { ALL_DOC_TYPES, type DocStatus, type DocType } from '@/lib/types'
@@ -75,11 +76,11 @@ export async function POST(req: NextRequest) {
   const status = (String(body.status ?? 'draft') as DocStatus) || 'draft'
   const author = String(body.author ?? 'Local Author')
 
-  if (!title) return NextResponse.json({ error: 'Title is required' }, { status: 400 })
+  if (!title) return apiBadRequest('Title is required')
   if (!ALL_DOC_TYPES.includes(type))
-    return NextResponse.json({ error: 'Invalid document type' }, { status: 400 })
+    return apiBadRequest('Invalid document type')
   if (!['draft', 'review', 'published', 'archived'].includes(status)) {
-    return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
+    return apiBadRequest('Invalid status')
   }
 
   const now = Date.now()

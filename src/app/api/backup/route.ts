@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import { mkdir, writeFile, readFile, stat } from 'fs/promises'
 import path from 'path'
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
 
   if (action === 'restore') {
     const fileBase64 = String(body.fileBase64 ?? '')
-    if (!fileBase64) return NextResponse.json({ error: 'fileBase64 is required' }, { status: 400 })
+    if (!fileBase64) return apiBadRequest('fileBase64 is required')
     const buffer = Buffer.from(fileBase64, 'base64')
     const dest = dbFilePath()
     await mkdir(path.dirname(dest), { recursive: true })
@@ -45,5 +46,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, restored: true })
   }
 
-  return NextResponse.json({ error: 'Unsupported action' }, { status: 400 })
+  return apiBadRequest('Unsupported action')
 }

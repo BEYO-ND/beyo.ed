@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 
 export async function PATCH(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +20,7 @@ export async function PATCH(_req: NextRequest, { params }: { params: Promise<{ i
   })
   const result = await db.execute({ sql: 'SELECT * FROM questionsets WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Question set not found' }, { status: 404 })
+  if (!row) return apiNotFound('Question set not found')
   return NextResponse.json({
     questionSet: {
       id: String(row.id),

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import { uid } from '@/lib/types'
 import { type DocStatus, type DocType } from '@/lib/types'
@@ -13,7 +14,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const db = getDb()
   const result = await db.execute({ sql: 'SELECT * FROM documents WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Document not found' }, { status: 404 })
+  if (!row) return apiNotFound('Document not found')
   return NextResponse.json({
     document: {
       id: String(row.id),
@@ -76,7 +77,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
   const result = await db.execute({ sql: 'SELECT * FROM documents WHERE id = ?', args: [id] })
   const row = result.rows[0]
-  if (!row) return NextResponse.json({ error: 'Document not found' }, { status: 404 })
+  if (!row) return apiNotFound('Document not found')
 
   return NextResponse.json({
     document: {

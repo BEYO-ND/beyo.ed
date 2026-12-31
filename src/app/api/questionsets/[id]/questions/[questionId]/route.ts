@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 
 export async function PATCH(
@@ -14,7 +15,7 @@ export async function PATCH(
     args: [questionId, id],
   })
   if (existing.rows.length === 0)
-    return NextResponse.json({ error: 'Question not found' }, { status: 404 })
+    return apiNotFound('Question not found')
 
   await db.execute({
     sql: `UPDATE questions SET
@@ -66,7 +67,7 @@ export async function DELETE(
     args: [questionId, id],
   })
   if (existing.rows.length === 0)
-    return NextResponse.json({ error: 'Question not found' }, { status: 404 })
+    return apiNotFound('Question not found')
   await db.execute({ sql: 'DELETE FROM questions WHERE id = ? AND set_id = ?', args: [questionId, id] })
   return NextResponse.json({ ok: true })
 }

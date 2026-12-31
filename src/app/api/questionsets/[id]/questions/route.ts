@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import { uid } from '@/lib/types'
 
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   await initDb()
   const body = await req.json().catch(() => ({}))
   const text = String(body.text ?? '').trim()
-  if (!text) return NextResponse.json({ error: 'Question text is required' }, { status: 400 })
+  if (!text) return apiBadRequest('Question text is required')
 
   const db = getDb()
   const question = {

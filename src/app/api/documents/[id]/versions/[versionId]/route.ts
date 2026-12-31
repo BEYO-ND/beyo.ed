@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 
 export async function POST(
@@ -13,7 +14,7 @@ export async function POST(
     args: [versionId, id],
   })
   const v = version.rows[0]
-  if (!v) return NextResponse.json({ error: 'Version not found' }, { status: 404 })
+  if (!v) return apiNotFound('Version not found')
 
   const now = Date.now()
   await db.execute({
