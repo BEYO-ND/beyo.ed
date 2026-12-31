@@ -290,19 +290,33 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
   const save = useCallback(async () => {
     if (!doc) return
     try {
+      setSaveState('saving')
       await api.documents.update(doc.id, { content })
       savedJsonRef.current = JSON.stringify(content)
       setSaveState('saved')
       setLastSavedAt(Date.now())
-      await api.versions.create(doc.id, `Manual save ${new Date().toLocaleTimeString()}`, content)
-      api.versions
-        .list(doc.id)
-        .then((r) => setVersions(r))
-        .catch(() => undefined)
-      toast('Manual save complete.')
+      toast('Document saved.')
     } catch {
       setSaveState('error')
-      toast('Manual save failed.', 'error')
+      toast('Save failed.', 'error')
+    }
+  }, [doc, content, toast])
+
+  const saveVersion = useCallback(async () => {
+    if (!doc) return
+    try {
+      setSaveState('saving')
+      await api.documents.update(doc.id, { content })
+      savedJsonRef.current = JSON.stringify(content)
+      await api.versions.create(doc.id, `Manual version ${new Date().toLocaleTimeString()}`, content)
+      const list = await api.versions.list(doc.id)
+      setVersions(list)
+      setSaveState('saved')
+      setLastSavedAt(Date.now())
+      toast('Version saved.')
+    } catch {
+      setSaveState('error')
+      toast('Could not save version.', 'error')
     }
   }, [doc, content, toast])
 
@@ -361,6 +375,9 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
         <div className="ml-auto flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={save}>
             <Save className="h-4 w-4" /> Save
+          </Button>
+          <Button variant="outline" size="sm" onClick={saveVersion}>
+            <Clock className="h-4 w-4" /> Save version
           </Button>
           <Button variant="dark" size="sm" onClick={() => setShowVersions((v) => !v)}>
             <FileText className="h-4 w-4" /> Versions
