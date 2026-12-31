@@ -216,7 +216,9 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
   const [institution, setInstitution] = useState(doc.institution ?? '')
   const [tagsText, setTagsText] = useState((doc.tags ?? []).join(', '))
   const [meta, setMeta] = useState<DocMeta>(doc.meta ?? {})
+  const [conflict, setConflict] = useState(false)
   const savedJsonRef = useRef<string>(JSON.stringify(doc.content ?? null))
+  const serverUpdatedAtRef = useRef<number>(doc.updatedAt)
 
   const { editor } = useBeyonEditor({ content, onChange: setContent })
 
@@ -231,13 +233,24 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
     const runSave = async (attempt = 0) => {
       setSaveState('saving')
       try {
-        await api.documents.update(doc.id, { content })
+        const updated = await api.documents.update(doc.id, {
+          content,
+          expectedUpdatedAt: serverUpdatedAtRef.current,
+        } as never)
         if (cancelled) return
+        serverUpdatedAtRef.current = updated.updatedAt
         savedJsonRef.current = json
         setSaveState('saved')
         setLastSavedAt(Date.now())
-      } catch {
+      } catch (e) {
         if (cancelled) return
+        const message = e instanceof Error ? e.message : ''
+        if (/modified|conflict|409/i.test(message)) {
+          setConflict(true)
+          setSaveState('error')
+          toast('This document was changed elsewhere. Reload to avoid overwriting it.', 'error')
+          return
+        }
         if (attempt < 1) {
           retryTimer = setTimeout(() => void runSave(attempt + 1), 3000)
           return
@@ -301,14 +314,24 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
     if (!doc) return
     try {
       setSaveState('saving')
-      await api.documents.update(doc.id, { content })
+      const updated = await api.documents.update(doc.id, {
+        content,
+        expectedUpdatedAt: serverUpdatedAtRef.current,
+      } as never)
+      serverUpdatedAtRef.current = updated.updatedAt
       savedJsonRef.current = JSON.stringify(content)
       setSaveState('saved')
       setLastSavedAt(Date.now())
       toast('Document saved.')
-    } catch {
+    } catch (e) {
+      const message = e instanceof Error ? e.message : ''
+      if (/modified|conflict|409/i.test(message)) {
+        setConflict(true)
+        toast('This document was changed elsewhere. Reload to get the latest version.', 'error')
+      } else {
+        toast('Save failed.', 'error')
+      }
       setSaveState('error')
-      toast('Save failed.', 'error')
     }
   }, [doc, content, toast])
 
@@ -316,7 +339,11 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
     if (!doc) return
     try {
       setSaveState('saving')
-      await api.documents.update(doc.id, { content })
+      const updated = await api.documents.update(doc.id, {
+        content,
+        expectedUpdatedAt: serverUpdatedAtRef.current,
+      } as never)
+      serverUpdatedAtRef.current = updated.updatedAt
       savedJsonRef.current = JSON.stringify(content)
       await api.versions.create(doc.id, `Manual version ${new Date().toLocaleTimeString()}`, content)
       const list = await api.versions.list(doc.id)
@@ -324,7 +351,9 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
       setSaveState('saved')
       setLastSavedAt(Date.now())
       toast('Version saved.')
-    } catch {
+    } catch (e) {
+      const message = e instanceof Error ? e.message : ''
+      if (/modified|conflict|409/i.test(message)) setConflict(true)
       setSaveState('error')
       toast('Could not save version.', 'error')
     }
@@ -369,6 +398,12 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
 
   return (
     <div className="flex h-[calc(100vh-64px)] flex-col overflow-hidden bg-bg">
+      {conflict && (
+        <div className="flex items-center justify-between gap-3 border-b-2 border-danger bg-danger-soft px-4 py-2 text-sm font-bold text-danger">
+          <span>This document was modified in another tab or session. Reload to avoid overwriting newer changes.</span>
+          <Button size="sm" variant="danger" onClick={() => window.location.reload()}>Reload document</Button>
+        </div>
+      )}
       {/* top bar */}
       <div className="flex items-center gap-3 border-b-2 border-border bg-surface px-4 py-2">
         <Button variant="outline" size="sm" onClick={onBack}>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
+import { apiBadRequest, apiError, apiNotFound } from '@/lib/apiResponse'
 import { getDb, initDb } from '@/lib/db'
 import { uid } from '@/lib/types'
 import { type DocStatus, type DocType } from '@/lib/types'
@@ -44,6 +44,15 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   const body = await req.json().catch(() => ({}))
   const db = getDb()
   const now = Date.now()
+
+  const current = await db.execute({ sql: 'SELECT updated_at FROM documents WHERE id = ?', args: [id] })
+  if (current.rows.length === 0) return apiNotFound('Document not found')
+  if (
+    body.expectedUpdatedAt !== undefined &&
+    Number(current.rows[0].updated_at) !== Number(body.expectedUpdatedAt)
+  ) {
+    return apiError('Document was modified in another tab or session.', 409, 'DOCUMENT_CONFLICT')
+  }
 
   await db.execute({
     sql: `UPDATE documents SET
