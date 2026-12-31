@@ -330,6 +330,25 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
     }
   }, [doc, content, toast])
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey
+      if (!mod) return
+      const key = e.key.toLowerCase()
+      if (key === 's') {
+        e.preventDefault()
+        if (e.shiftKey) void saveVersion()
+        else void save()
+      }
+      if (key === 'p') {
+        e.preventDefault()
+        window.open(`/print/${doc.id}`, '_blank')
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [doc.id, save, saveVersion])
+
   if (!editor) {
     return (
       <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-bg">
