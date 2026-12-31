@@ -212,6 +212,7 @@ export async function initDb(): Promise<void> {
         console.log(`[beyon] applied migration ${migration.version}: ${migration.name}`)
       }
 
+      await seedDefaultData(db)
       console.log('[beyon] SQLite database ready at', DB_PATH)
     })().catch((e: Error) => {
       initPromise = null
@@ -219,6 +220,74 @@ export async function initDb(): Promise<void> {
     })
   }
   return initPromise
+}
+
+async function seedDefaultData(db: Client) {
+  const existing = await db.execute('SELECT COUNT(*) as count FROM templates')
+  const count = Number(existing.rows[0]?.count ?? 0)
+  if (count > 0) return
+
+  const now = Date.now()
+  const templates = [
+    {
+      id: 'tpl-research-paper',
+      name: 'Research Paper',
+      description: 'Structured academic paper with abstract, methods, results, and references.',
+      category: 'Academic Papers',
+      docType: 'research-paper',
+      isDefault: 1,
+    },
+    {
+      id: 'tpl-lesson-notes',
+      name: 'Lesson Notes',
+      description: 'Clean lesson notes format for classroom teaching and handouts.',
+      category: 'Education',
+      docType: 'lesson-notes',
+      isDefault: 0,
+    },
+    {
+      id: 'tpl-worksheet',
+      name: 'Worksheet',
+      description: 'Practice worksheet with instructions and answer spaces.',
+      category: 'Education',
+      docType: 'worksheet',
+      isDefault: 0,
+    },
+    {
+      id: 'tpl-question-paper',
+      name: 'Question Paper',
+      description: 'Exam-ready question paper structure with sections and marks.',
+      category: 'Education',
+      docType: 'question-paper',
+      isDefault: 0,
+    },
+    {
+      id: 'tpl-textbook-chapter',
+      name: 'Textbook Chapter',
+      description: 'Textbook chapter layout with objectives, content, and summary.',
+      category: 'Education',
+      docType: 'textbook',
+      isDefault: 0,
+    },
+  ]
+
+  for (const t of templates) {
+    await db.execute({
+      sql: `INSERT OR IGNORE INTO templates (id, name, description, category, doc_type, status, is_default, builtin, config_json, created_at, updated_at, used_count)
+            VALUES (?, ?, ?, ?, ?, 'published', ?, 1, ?, ?, ?, 0)`,
+      args: [
+        t.id,
+        t.name,
+        t.description,
+        t.category,
+        t.docType,
+        t.isDefault,
+        JSON.stringify({ builtin: true, version: 1 }),
+        now,
+        now,
+      ],
+    })
+  }
 }
 
 export { getDb as db }
