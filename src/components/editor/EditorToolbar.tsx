@@ -19,6 +19,7 @@ import {
   List,
   ListOrdered,
   Minus,
+  Table as TableIcon,
   Palette,
   Quote,
   Redo2,
@@ -125,6 +126,10 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
       {iconBtn('Quote', Quote, () => editor.chain().focus().toggleBlockquote().run())}
       {iconBtn('Code block', Code, () => editor.chain().focus().toggleCodeBlock().run())}
       {iconBtn('Divider', Minus, () => editor.chain().focus().setHorizontalRule().run())}
+      {iconBtn('Table', TableIcon, () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())}
+      {iconBtn('Add row', List, () => editor.chain().focus().addRowAfter().run())}
+      {iconBtn('Add column', ListOrdered, () => editor.chain().focus().addColumnAfter().run())}
+      {iconBtn('Delete table', Eraser, () => editor.chain().focus().deleteTable().run())}
       {iconBtn('Image', ImageIcon, insertImage)}
       {iconBtn('Link', LinkIcon, () => editor.chain().focus().setLink({ href: linkUrl }).run())}
       {iconBtn('Clear formatting', Eraser, () => editor.chain().focus().clearNodes().run())}
