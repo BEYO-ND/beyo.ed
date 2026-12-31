@@ -72,6 +72,10 @@ export const api = {
       return (res as { document?: Document }).document ?? (res as Document)
     },
     remove: (id: string) => request<{ ok: boolean }>(`/api/documents/${id}`, { method: 'DELETE' }),
+    duplicate: async (id: string) => {
+      const res = await request<{ document: Document } | Document>(`/api/documents/${id}/duplicate`, { method: 'POST' })
+      return (res as { document?: Document }).document ?? (res as Document)
+    },
   },
   versions: {
     list: async (id: string) => {

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { Copy, Download, LayoutGrid, List, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
+import { Archive, Copy, Download, LayoutGrid, List, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
 import { api } from '@/lib/api'
 import { createDocument } from '@/lib/createDoc'
 import type { DocStatus, Document, DocType } from '@/lib/types'
@@ -110,24 +110,25 @@ export default function LibraryPage() {
   }
 
   function duplicate(doc: Document) {
-    // Duplicate via library-level create with copied content.
     api.documents
-      .create({
-        type: doc.type,
-        title: `${doc.title} (copy)`,
-        status: doc.status,
-        category: doc.category,
-        tags: doc.tags,
-        author: doc.author,
-        institution: doc.institution,
-        content: doc.content,
-        meta: doc.meta,
-      })
+      .duplicate(doc.id)
       .then((created) => {
+        setDocuments((prev) => [created, ...prev])
         toast('Document duplicated.')
         router.push(`/editor/${created.id}`)
       })
       .catch(() => toast('Duplicate failed.', 'error'))
+  }
+
+  async function toggleArchive(doc: Document) {
+    const status = doc.status === 'archived' ? 'draft' : 'archived'
+    try {
+      const updated = await api.documents.update(doc.id, { status })
+      setDocuments((prev) => prev.map((d) => (d.id === doc.id ? updated : d)))
+      toast(status === 'archived' ? 'Document archived.' : 'Document restored.')
+    } catch {
+      toast('Could not update archive status.', 'error')
+    }
   }
 
   function exportDoc(doc: Document, format: 'pdf' | 'docx' | 'html' | 'markdown') {
@@ -297,13 +298,21 @@ export default function LibraryPage() {
                     {d.author} · {d.category}
                   </p>
                 </div>
-                <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
-                  <Badge variant={d.status === 'published' ? 'accent' : 'outline'}>
-                    {d.status}
-                  </Badge>
-                  <span className="text-xs text-text-3">
-                    edited {new Date(d.updatedAt).toLocaleDateString()}
-                  </span>
+                <div className="mt-auto space-y-3 border-t border-border pt-3">
+                  <div className="flex items-center justify-between">
+                    <Badge variant={d.status === 'published' ? 'accent' : d.status === 'archived' ? 'amber' : 'outline'}>
+                      {d.status}
+                    </Badge>
+                    <span className="text-xs text-text-3">
+                      {new Date(d.updatedAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button type="button" title="Edit" onClick={() => router.push(`/editor/${d.id}`)} className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-accent"><Pencil className="h-4 w-4" /></button>
+                    <button type="button" title="Duplicate" onClick={() => duplicate(d)} className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-accent"><Copy className="h-4 w-4" /></button>
+                    <button type="button" title={d.status === 'archived' ? 'Unarchive' : 'Archive'} onClick={() => toggleArchive(d)} className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-amber-600"><Archive className="h-4 w-4" /></button>
+                    <button type="button" title="Delete" onClick={() => setDeleting(d)} className="ml-auto rounded-lg p-2 text-text-2 hover:bg-danger-soft hover:text-danger"><Trash2 className="h-4 w-4" /></button>
+                  </div>
                 </div>
               </Card>
             </motion.div>
@@ -370,6 +379,14 @@ export default function LibraryPage() {
                         title="Export"
                       >
                         <Download className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => toggleArchive(d)}
+                        title={d.status === 'archived' ? 'Unarchive' : 'Archive'}
+                      >
+                        <Archive className="h-3.5 w-3.5" />
                       </Button>
                       <Button
                         variant="outline"
