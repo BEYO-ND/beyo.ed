@@ -131,6 +131,18 @@ export default function LibraryPage() {
     }
   }
 
+  async function toggleFavorite(doc: Document) {
+    const next = !doc.favorites
+    setDocuments((prev) => prev.map((d) => (d.id === doc.id ? { ...d, favorites: next } : d)))
+    try {
+      const updated = await api.documents.update(doc.id, { favorites: next })
+      setDocuments((prev) => prev.map((d) => (d.id === doc.id ? updated : d)))
+    } catch {
+      setDocuments((prev) => prev.map((d) => (d.id === doc.id ? { ...d, favorites: !next } : d)))
+      toast('Could not update favorite.', 'error')
+    }
+  }
+
   function exportDoc(doc: Document, format: 'pdf' | 'docx' | 'html' | 'markdown') {
     window.location.href = `/exports?doc=${doc.id}&format=${format}`
   }
@@ -274,11 +286,7 @@ export default function LibraryPage() {
                   <Badge variant="outline">{d.type.replace(/-/g, ' ')}</Badge>
                   <button
                     type="button"
-                    onClick={() =>
-                      setDocuments((prev) =>
-                        prev.map((x) => (x.id === d.id ? { ...x, favorites: !x.favorites } : x))
-                      )
-                    }
+                    onClick={() => toggleFavorite(d)}
                     className="text-text-3 hover:text-amber-400"
                     aria-label="Toggle favorite"
                   >
