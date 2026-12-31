@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     sql += ' AND doc_id = ?'
     args.push(docId)
   }
-  sql += ' ORDER BY created_at DESC LIMIT ? OFFSET ? LIMIT 100'
+  sql += ' ORDER BY created_at DESC LIMIT ? OFFSET ?'
   args.push(limit, offset)
   const result = await db.execute({ sql, args })
   const exports = result.rows.map((r) => ({
@@ -38,19 +38,37 @@ export async function POST(req: NextRequest) {
   const db = getDb()
   const id = uid()
   const now = Date.now()
+  const format = String(body.format ?? 'pdf')
+  const fileName = String(body.fileName ?? 'export')
+  const docTitle = String(body.docTitle ?? 'Untitled')
+  const status = body.status === 'failed' ? 'failed' : 'completed'
+
   await db.execute({
     sql: `INSERT INTO exports (id, doc_id, doc_title, format, file_name, size, status, published, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       id,
       (body.docId as string) ?? null,
-      String(body.docTitle ?? 'Untitled'),
-      String(body.format ?? 'pdf'),
-      String(body.fileName ?? 'export'),
-      body.size ? Number(body.size) : null,
-      'completed',
+      docTitle,
+      format,
+      fileName,
+      body.size !== undefined && body.size !== null ? Number(body.size) : null,
+      status,
       body.published ? 1 : 0,
       now,
     ],
   })
-  return NextResponse.json({ export: { id } })
+
+  return NextResponse.json({
+    export: {
+      id,
+      docId: (body.docId as string) ?? undefined,
+      docTitle,
+      format,
+      fileName,
+      size: body.size !== undefined && body.size !== null ? Number(body.size) : undefined,
+      status,
+      published: Boolean(body.published),
+      createdAt: now,
+    },
+  }, { status: 201 })
 }
