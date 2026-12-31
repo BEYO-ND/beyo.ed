@@ -208,6 +208,7 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
     Array<{ id: string; version: number; savedAt: number; label: string }>
   >([])
   const [showVersions, setShowVersions] = useState(false)
+  const [title, setTitle] = useState(doc.title)
   const savedJsonRef = useRef<string>(JSON.stringify(doc.content ?? null))
 
   const { editor } = useBeyonEditor({ content, onChange: setContent })
@@ -253,11 +254,12 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
   // Debounced title persistence.
   useEffect(() => {
     if (!doc) return
+    if (title === doc.title) return
     const t = setTimeout(() => {
-      api.documents.update(doc.id, { title: doc.title }).catch(() => undefined)
+      api.documents.update(doc.id, { title }).catch(() => undefined)
     }, 800)
     return () => clearTimeout(t)
-  }, [doc])
+  }, [doc, title])
 
   // Unsaved-change protection.
   useEffect(() => {
@@ -345,11 +347,10 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
           <ArrowLeft className="h-4 w-4" /> Back
         </Button>
         <input
-          value={doc.title}
-          onChange={(e) =>
-            api.documents.update(doc.id, { title: e.target.value }).catch(() => undefined)
-          }
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
           className="min-w-[160px] grow rounded-xl border-2 border-border bg-surface px-3 py-1.5 font-display text-lg font-bold text-text focus:border-accent focus:outline-none"
+          placeholder="Untitled document"
         />
         <Badge
           variant={saveState === 'error' ? 'danger' : saveState === 'saving' ? 'amber' : 'accent'}
