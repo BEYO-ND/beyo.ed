@@ -14,6 +14,7 @@ import CodeBlock from '@tiptap/extension-code-block'
 import History from '@tiptap/extension-history'
 import Superscript from '@tiptap/extension-superscript'
 import Subscript from '@tiptap/extension-subscript'
+import Image from '@tiptap/extension-image'
 import { Mark } from '@tiptap/core'
 import type { Editor } from '@tiptap/core'
 
@@ -57,6 +58,7 @@ const editorExtensions = [
   History,
   Superscript,
   Subscript,
+  Image.configure({ inline: false, allowBase64: true }),
   FontSizeMark,
   TextColorMark,
   BackgroundColorMark,
