@@ -183,6 +183,14 @@ const MIGRATIONS: Migration[] = [
       INSERT OR IGNORE INTO app_settings (id, default_template_id, autosave_interval_ms, confirm_before_delete, auto_increment_citations, default_citation_style, default_doc_language) VALUES (1, NULL, 3000, 1, 1, 'apa', 'en');
     `,
   },
+  {
+    version: 2,
+    name: 'documents_soft_delete',
+    sql: `
+      ALTER TABLE documents ADD COLUMN deleted_at INTEGER;
+      CREATE INDEX IF NOT EXISTS idx_documents_deleted ON documents (deleted_at);
+    `,
+  },
 ]
 
 let initPromise: Promise<void> | null = null

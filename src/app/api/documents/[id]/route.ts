@@ -97,10 +97,19 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   })
 }
 
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, { params }: Params) {
   const { id } = await params
   await initDb()
   const db = getDb()
-  const result = await db.execute({ sql: 'DELETE FROM documents WHERE id = ?', args: [id] })
-  return NextResponse.json({ ok: Number(result.rowsAffected ?? 0) > 0 })
+  const permanent = new URL(req.url).searchParams.get('permanent') === '1'
+  if (permanent) {
+    const result = await db.execute({ sql: 'DELETE FROM documents WHERE id = ?', args: [id] })
+    return NextResponse.json({ ok: Number(result.rowsAffected ?? 0) > 0, permanent: true })
+  }
+  const now = Date.now()
+  const result = await db.execute({
+    sql: 'UPDATE documents SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
+    args: [now, now, id],
+  })
+  return NextResponse.json({ ok: Number(result.rowsAffected ?? 0) > 0, deletedAt: now })
 }

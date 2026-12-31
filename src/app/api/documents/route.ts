@@ -18,7 +18,9 @@ export async function GET(req: NextRequest) {
   const offset = Math.max(0, Number(searchParams.get('offset') ?? 0))
 
   const db = getDb()
+  const trash = searchParams.get('trash') === '1'
   let sql = 'SELECT * FROM documents WHERE 1=1'
+  sql += trash ? ' AND deleted_at IS NOT NULL' : ' AND deleted_at IS NULL'
   const args: (string | number | null)[] = []
 
   if (status !== 'all') {
