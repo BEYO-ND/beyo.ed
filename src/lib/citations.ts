@@ -22,12 +22,28 @@ export function authorInitials(name: string): string {
       .join('.')
   if (parts.length <= 2) {
     const first = parts[0]?.[0]?.toUpperCase() ?? ''
-    const rest = parts[1] ? parts[1].split(' ').map((p) => p.charAt(0).toUpperCase()).join('. ') : ''
+    const rest = parts[1]
+      ? parts[1]
+          .split(' ')
+          .map((p) => p.charAt(0).toUpperCase())
+          .join('. ')
+      : ''
     return [first, rest].filter(Boolean).join('. ')
   }
   const last = parts[parts.length - 1]
-  const lastInit = last.split(' ').map((p) => p.charAt(0).toUpperCase()).join('. ')
-  const others = parts.slice(0, -1).map((p) => p.split(' ').map((s) => s.charAt(0).toUpperCase()).join('. ')).join(', ')
+  const lastInit = last
+    .split(' ')
+    .map((p) => p.charAt(0).toUpperCase())
+    .join('. ')
+  const others = parts
+    .slice(0, -1)
+    .map((p) =>
+      p
+        .split(' ')
+        .map((s) => s.charAt(0).toUpperCase())
+        .join('. ')
+    )
+    .join(', ')
   return `${others ? others + '. ' : ''}${lastInit}`
 }
 
@@ -67,11 +83,17 @@ export function formatReference(ref: Reference, style: CitationStyleId, index?: 
       const authorsText = ref.authors.length
         ? ref.authors.map((a) => authorInitials(a)).join(', & ')
         : 'Anonymous'
-      const entry = `${authorsText} (${ref.year ?? ''}). ${ref.title}. ${publisher}${source ? `, ${source}` : ''}${urlOf(ref) ? `. ${urlOf(ref)}` : ''}`.replace(/\s+/g, ' ').trim()
+      const entry =
+        `${authorsText} (${ref.year ?? ''}). ${ref.title}. ${publisher}${source ? `, ${source}` : ''}${urlOf(ref) ? `. ${urlOf(ref)}` : ''}`
+          .replace(/\s+/g, ' ')
+          .trim()
       return entry
     }
     case 'ieee': {
-      const parts = [`[${index ?? 1}]`, `${ref.authors[0] ? authorInitials(ref.authors[0]) + ' ' : ''}${ref.title}`]
+      const parts = [
+        `[${index ?? 1}]`,
+        `${ref.authors[0] ? authorInitials(ref.authors[0]) + ' ' : ''}${ref.title}`,
+      ]
       if (publisher) parts.push(publisher)
       if (ref.volume) parts.push(`vol. ${ref.volume}`)
       if (ref.issue) parts.push(`no. ${ref.issue}`)
@@ -80,22 +102,35 @@ export function formatReference(ref: Reference, style: CitationStyleId, index?: 
       return parts.join(', ')
     }
     case 'harvard': {
-      const entry = `${whoFull ? authorInitials(ref.authors[0]) + ' ' : ''}${ref.title} ${year}. ${publisher}.`.replace(/\s+/g, ' ').trim()
+      const entry =
+        `${whoFull ? authorInitials(ref.authors[0]) + ' ' : ''}${ref.title} ${year}. ${publisher}.`
+          .replace(/\s+/g, ' ')
+          .trim()
       return entry
     }
     case 'mla': {
-      const entry = `${ref.authors[0] ? authorInitials(ref.authors[0]) + '. ' : ''}"${ref.title}." ${publisher} ${ref.year}.`.replace(/\s+/g, ' ').trim()
+      const entry =
+        `${ref.authors[0] ? authorInitials(ref.authors[0]) + '. ' : ''}"${ref.title}." ${publisher} ${ref.year}.`
+          .replace(/\s+/g, ' ')
+          .trim()
       return entry
     }
     case 'chicago': {
-      const entry = `${ref.authors[0] ? authorInitials(ref.authors[0]) + '. ' : ''}${ref.year}. "${ref.title}." ${publisher}.`.replace(/\s+/g, ' ').trim()
+      const entry =
+        `${ref.authors[0] ? authorInitials(ref.authors[0]) + '. ' : ''}${ref.year}. "${ref.title}." ${publisher}.`
+          .replace(/\s+/g, ' ')
+          .trim()
       return entry
     }
   }
 }
 
 /** In-text citation string for the given reference (with resolved numeric position). */
-export function formatInTextCitation(ref: Reference, style: CitationStyleId, number?: number): string {
+export function formatInTextCitation(
+  ref: Reference,
+  style: CitationStyleId,
+  number?: number
+): string {
   const who = shortAuthor(ref)
   switch (style) {
     case 'apa':
@@ -166,7 +201,10 @@ export function buildCitationGroups(
   return groups
 }
 
-export function formatBibliographyText(entries: BibliographyEntry[], style: CitationStyleId): string {
+export function formatBibliographyText(
+  entries: BibliographyEntry[],
+  style: CitationStyleId
+): string {
   const body = entries.map((e) => e.text)
   if (style === 'ieee') {
     // IEEE: numbered entries starting at [1].

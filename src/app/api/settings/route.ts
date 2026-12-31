@@ -12,8 +12,12 @@ export async function GET() {
     autosaveIntervalMs: Number(row?.autosave_interval_ms ?? 3000),
     confirmBeforeDelete: Number(row?.confirm_before_delete ?? 1) === 1,
     autoIncrementCitations: Number(row?.auto_increment_citations ?? 1) === 1,
-    defaultCitationStyle: (String(row?.default_citation_style ?? 'apa') as AppSettings['defaultCitationStyle']),
-    defaultDocLanguage: (String(row?.default_doc_language ?? 'en') as AppSettings['defaultDocLanguage']),
+    defaultCitationStyle: String(
+      row?.default_citation_style ?? 'apa'
+    ) as AppSettings['defaultCitationStyle'],
+    defaultDocLanguage: String(
+      row?.default_doc_language ?? 'en'
+    ) as AppSettings['defaultDocLanguage'],
   }
   return NextResponse.json({ settings })
 }
@@ -47,8 +51,12 @@ export async function PUT(req: NextRequest) {
     autosaveIntervalMs: Number(row?.autosave_interval_ms ?? 3000),
     confirmBeforeDelete: Number(row?.confirm_before_delete ?? 1) === 1,
     autoIncrementCitations: Number(row?.auto_increment_citations ?? 1) === 1,
-    defaultCitationStyle: (String(row?.default_citation_style ?? 'apa') as AppSettings['defaultCitationStyle']),
-    defaultDocLanguage: (String(row?.default_doc_language ?? 'en') as AppSettings['defaultDocLanguage']),
+    defaultCitationStyle: String(
+      row?.default_citation_style ?? 'apa'
+    ) as AppSettings['defaultCitationStyle'],
+    defaultDocLanguage: String(
+      row?.default_doc_language ?? 'en'
+    ) as AppSettings['defaultDocLanguage'],
   }
   return NextResponse.json({ settings })
 }

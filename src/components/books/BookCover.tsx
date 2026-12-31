@@ -31,10 +31,7 @@ export default function BookCover({ cover }: { cover: CoverConfig }) {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.28)_100%)]" />
 
       {/* ── title ─────────────────────────────────────────────── */}
-      <div
-        className="absolute left-0 right-0 flex justify-center"
-        style={{ top: '7.5%' }}
-      >
+      <div className="absolute left-0 right-0 flex justify-center" style={{ top: '7.5%' }}>
         <span
           className="whitespace-nowrap px-2 text-center font-black uppercase leading-none"
           style={{
@@ -82,10 +79,7 @@ export default function BookCover({ cover }: { cover: CoverConfig }) {
           <rect x="95" y="4" width="3.6" height="142" fill="#a06a35" opacity="0.8" />
           {/* arrow board pointing left, slightly tilted like the sample */}
           <g transform="rotate(-14 60 44)">
-            <path
-              d="M38 24 Q 66 18 108 21 Q 124 36 110 56 Q 70 66 40 58 L14 40 Z"
-              fill="#bb8851"
-            />
+            <path d="M38 24 Q 66 18 108 21 Q 124 36 110 56 Q 70 66 40 58 L14 40 Z" fill="#bb8851" />
             <path
               d="M38 24 Q 66 18 108 21 Q 124 36 110 56 Q 70 66 40 58 L14 40 Z"
               fill="none"
@@ -102,10 +96,7 @@ export default function BookCover({ cover }: { cover: CoverConfig }) {
 
       {/* ── author box (white rounded, bottom-right, sample style) */}
       {cover.authorLabel && (
-        <div
-          className="absolute text-center"
-          style={{ right: '3%', bottom: '16%', width: '42%' }}
-        >
+        <div className="absolute text-center" style={{ right: '3%', bottom: '16%', width: '42%' }}>
           <div className="inline-block rounded-2xl bg-white/95 px-[9%] py-[9%] shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
             <span
               className="font-extrabold leading-snug"
@@ -120,10 +111,7 @@ export default function BookCover({ cover }: { cover: CoverConfig }) {
       {/* ── Beyond lockup (bottom-left, sample style) ─────────── */}
       {cover.showLogo && (
         <>
-          <div
-            className="absolute left-[3%] bottom-[4%] flex flex-col"
-            style={{ width: '44%' }}
-          >
+          <div className="absolute left-[3%] bottom-[4%] flex flex-col" style={{ width: '44%' }}>
             <img
               src="/beyond-logo.png"
               alt="BEYOND · N-Dimensional"

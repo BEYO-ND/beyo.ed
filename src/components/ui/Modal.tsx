@@ -15,7 +15,15 @@ interface ModalProps {
   width?: number
 }
 
-export default function Modal({ open, onClose, title, description, children, footer, width = 560 }: ModalProps) {
+export default function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  width = 560,
+}: ModalProps) {
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -76,7 +84,14 @@ interface ConfirmModalProps {
   confirmLabel?: string
 }
 
-export function ConfirmModal({ open, onClose, onConfirm, title, message, confirmLabel = 'Delete' }: ConfirmModalProps) {
+export function ConfirmModal({
+  open,
+  onClose,
+  onConfirm,
+  title,
+  message,
+  confirmLabel = 'Delete',
+}: ConfirmModalProps) {
   return (
     <Modal
       open={open}

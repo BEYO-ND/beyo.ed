@@ -100,7 +100,10 @@ export function useBeyonEditor(options: {
     const current = editor.getJSON()
     const same = JSON.stringify(current) === JSON.stringify(incoming ?? null)
     if (!same) {
-      editor.commands.setContent(incoming ?? { type: 'doc', content: [{ type: 'paragraph' }] }, false)
+      editor.commands.setContent(
+        incoming ?? { type: 'doc', content: [{ type: 'paragraph' }] },
+        false
+      )
     }
   }, [editor, content])
 

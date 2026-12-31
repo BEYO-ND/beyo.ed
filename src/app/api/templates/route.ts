@@ -65,6 +65,7 @@ export async function POST(req: NextRequest) {
       Number(body.usedCount ?? 0),
     ],
   })
-  return NextResponse.json({ template: { id, name: String(body.name), createdAt: now, updatedAt: now } })
+  return NextResponse.json({
+    template: { id, name: String(body.name), createdAt: now, updatedAt: now },
+  })
 }
-

@@ -20,11 +20,7 @@ import {
 } from 'lucide-react'
 import type { Book, CoverTheme, TemplateV1 } from '@/lib/types'
 import { uid } from '@/lib/types'
-import {
-  loadStore,
-  upsertBook,
-  saveTemplate,
-} from '@/lib/store'
+import { loadStore, upsertBook, saveTemplate } from '@/lib/store'
 import { paginateSections } from '@/lib/paginate'
 import { COVER_THEMES } from '@/components/books/CoverArt'
 import BookCover from '@/components/books/BookCover'
@@ -63,25 +59,18 @@ function BuilderInner() {
     if (book) upsertBook(book)
   }, [book])
 
-  const pages = useMemo(
-    () => (book ? paginateSections(book.sections, book.inner) : []),
-    [book]
-  )
+  const pages = useMemo(() => (book ? paginateSections(book.sections, book.inner) : []), [book])
 
   function patch(p: Partial<Book>) {
     setBook((b) => (b ? { ...b, ...p, updatedAt: Date.now() } : b))
   }
 
   function patchCover(p: Partial<Book['cover']>) {
-    setBook((b) =>
-      b ? { ...b, cover: { ...b.cover, ...p }, updatedAt: Date.now() } : b
-    )
+    setBook((b) => (b ? { ...b, cover: { ...b.cover, ...p }, updatedAt: Date.now() } : b))
   }
 
   function patchInner(p: Partial<Book['inner']>) {
-    setBook((b) =>
-      b ? { ...b, inner: { ...b.inner, ...p }, updatedAt: Date.now() } : b
-    )
+    setBook((b) => (b ? { ...b, inner: { ...b.inner, ...p }, updatedAt: Date.now() } : b))
   }
 
   function patchSection(sid: string, p: Partial<Book['sections'][number]>) {
@@ -154,7 +143,9 @@ function BuilderInner() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-100">
         <p className="text-lg font-bold">Book not found.</p>
-        <Link href="/" className="text-green underline">Back to library</Link>
+        <Link href="/" className="text-green underline">
+          Back to library
+        </Link>
       </div>
     )
   }
@@ -176,7 +167,11 @@ function BuilderInner() {
           <Badge variant={book.kind === 'book' ? 'green' : 'red'}>
             {book.kind === 'book' ? 'Book' : 'Paper'}
           </Badge>
-          <TemplateDropdown templates={templates} current={book.templateId} onApply={applyTemplate} />
+          <TemplateDropdown
+            templates={templates}
+            current={book.templateId}
+            onApply={applyTemplate}
+          />
           <SaveTemplateButton onSave={saveAsTemplate} />
           <Button variant="green" size="sm" onClick={() => router.push(`/print/${book.id}`)}>
             <span className="inline-flex items-center gap-2">
@@ -209,7 +204,14 @@ function BuilderInner() {
             ))}
           </div>
 
-          {tab === 'cover' && <CoverTab book={book} patchCover={patchCover} patch={patch} onUploadImage={onUploadImage} />}
+          {tab === 'cover' && (
+            <CoverTab
+              book={book}
+              patchCover={patchCover}
+              patch={patch}
+              onUploadImage={onUploadImage}
+            />
+          )}
           {tab === 'content' && (
             <ContentTab
               book={book}
@@ -218,9 +220,7 @@ function BuilderInner() {
               removeSection={removeSection}
             />
           )}
-          {tab === 'layout' && (
-            <LayoutTab book={book} patchInner={patchInner} />
-          )}
+          {tab === 'layout' && <LayoutTab book={book} patchInner={patchInner} />}
         </section>
 
         {/* ── live preview ───────────────────────────── */}
@@ -264,7 +264,9 @@ function PageFrame({ children }: { children: React.ReactNode }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500">{label}</span>
+      <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500">
+        {label}
+      </span>
       {children}
     </label>
   )
@@ -296,7 +298,9 @@ function CoverTab({
               key={t.id}
               onClick={() => patchCover({ theme: t.id })}
               className={`rounded-lg border-2 p-2 text-left transition ${
-                c.theme === t.id ? 'border-green bg-green/5' : 'border-gray-200 hover:border-gray-300'
+                c.theme === t.id
+                  ? 'border-green bg-green/5'
+                  : 'border-gray-200 hover:border-gray-300'
               }`}
             >
               <span className="block text-xs font-bold text-black">{t.name}</span>
@@ -463,14 +467,14 @@ function BlockList({
               : ''
         return (
           <li key={bl.id} className="flex items-start gap-2">
-            <span className="mt-2 w-7 shrink-0 text-right text-xs font-bold text-black">{label}</span>
+            <span className="mt-2 w-7 shrink-0 text-right text-xs font-bold text-black">
+              {label}
+            </span>
             <textarea
               value={bl.text}
               onChange={(e) =>
                 onChange(
-                  section.blocks.map((x) =>
-                    x.id === bl.id ? { ...x, text: e.target.value } : x
-                  )
+                  section.blocks.map((x) => (x.id === bl.id ? { ...x, text: e.target.value } : x))
                 )
               }
               className={`${inputCls} min-h-[64px] resize-y`}
@@ -509,9 +513,15 @@ function LayoutTab({
   patchInner: (p: Partial<Book['inner']>) => void
 }) {
   const i = book.inner
-  const SegButton = (
-    { active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }
-  ) => (
+  const SegButton = ({
+    active,
+    onClick,
+    children,
+  }: {
+    active: boolean
+    onClick: () => void
+    children: React.ReactNode
+  }) => (
     <button
       onClick={onClick}
       className={`px-3 py-1.5 text-xs font-bold capitalize ${active ? 'bg-black text-white' : 'bg-white text-black'}`}
@@ -524,7 +534,11 @@ function LayoutTab({
       <Field label="Section headings">
         <div className="flex overflow-hidden rounded-lg border-2 border-black">
           {(['roman', 'numbers'] as const).map((v) => (
-            <SegButton key={v} active={i.sectionNumbering === v} onClick={() => patchInner({ sectionNumbering: v })}>
+            <SegButton
+              key={v}
+              active={i.sectionNumbering === v}
+              onClick={() => patchInner({ sectionNumbering: v })}
+            >
               {v === 'roman' ? 'I. II. III. (roman)' : '1. 2. 3. (numbers)'}
             </SegButton>
           ))}
@@ -555,7 +569,11 @@ function LayoutTab({
       <Field label="Font">
         <div className="flex overflow-hidden rounded-lg border-2 border-black">
           {(['sans', 'serif'] as const).map((v) => (
-            <SegButton key={v} active={i.fontFamily === v} onClick={() => patchInner({ fontFamily: v })}>
+            <SegButton
+              key={v}
+              active={i.fontFamily === v}
+              onClick={() => patchInner({ fontFamily: v })}
+            >
               {v}
             </SegButton>
           ))}
@@ -564,7 +582,11 @@ function LayoutTab({
       <Field label="Heading size">
         <div className="flex overflow-hidden rounded-lg border-2 border-black">
           {(['normal', 'large'] as const).map((v) => (
-            <SegButton key={v} active={i.headingSize === v} onClick={() => patchInner({ headingSize: v })}>
+            <SegButton
+              key={v}
+              active={i.headingSize === v}
+              onClick={() => patchInner({ headingSize: v })}
+            >
               {v}
             </SegButton>
           ))}
@@ -586,7 +608,15 @@ function LayoutTab({
   )
 }
 
-function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  onChange: (v: boolean) => void
+}) {
   return (
     <button
       onClick={() => onChange(!checked)}
@@ -595,8 +625,12 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
       }`}
     >
       <span className="text-xs font-bold text-black">{label}</span>
-      <span className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${checked ? 'bg-green' : 'bg-gray-300'}`}>
-        <span className={`h-4 w-4 rounded-full bg-white shadow transition ${checked ? 'translate-x-4' : ''}`} />
+      <span
+        className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${checked ? 'bg-green' : 'bg-gray-300'}`}
+      >
+        <span
+          className={`h-4 w-4 rounded-full bg-white shadow transition ${checked ? 'translate-x-4' : ''}`}
+        />
       </span>
     </button>
   )
@@ -643,7 +677,9 @@ function TemplateDropdown({
               >
                 <span>
                   <span className="block font-bold text-black">{t.name}</span>
-                  <span className="block text-xs text-gray-500">{t.isDefault ? 'Default template' : 'TemplateV1'}</span>
+                  <span className="block text-xs text-gray-500">
+                    {t.isDefault ? 'Default template' : 'TemplateV1'}
+                  </span>
                 </span>
                 {t.id === current ? <Check className="h-4 w-4 text-green" /> : null}
               </button>
@@ -655,14 +691,23 @@ function TemplateDropdown({
   )
 }
 
-function SaveTemplateButton({ onSave }: { onSave: (o: { name: string; description: string; isDefault: boolean }) => void }) {
+function SaveTemplateButton({
+  onSave,
+}: {
+  onSave: (o: { name: string; description: string; isDefault: boolean }) => void
+}) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [isDefault, setIsDefault] = useState(false)
   return (
     <div className="relative">
-      <Button variant="black" size="sm" onClick={() => setOpen(true)} title="Save current styling as a template">
+      <Button
+        variant="black"
+        size="sm"
+        onClick={() => setOpen(true)}
+        title="Save current styling as a template"
+      >
         <span className="inline-flex items-center gap-2">
           <Save className="h-4 w-4" /> Save as template
         </span>
@@ -673,7 +718,10 @@ function SaveTemplateButton({ onSave }: { onSave: (o: { name: string; descriptio
           animate={{ opacity: 1, scale: 1 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border-2 border-black bg-white p-6" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="w-full max-w-md rounded-2xl border-2 border-black bg-white p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="mb-1 flex items-center gap-2 font-display text-lg font-bold">
               <BookOpen className="h-5 w-5" /> Save as template
             </h3>
@@ -682,12 +730,26 @@ function SaveTemplateButton({ onSave }: { onSave: (o: { name: string; descriptio
             </p>
             <div className="space-y-3">
               <Field label="TemplateV1 name">
-                <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="e.g. Grade 10 Maths — Nature" />
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={inputCls}
+                  placeholder="e.g. Grade 10 Maths — Nature"
+                />
               </Field>
               <Field label="Description">
-                <input value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} placeholder="What is this template for?" />
+                <input
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className={inputCls}
+                  placeholder="What is this template for?"
+                />
               </Field>
-              <Toggle label="Set as the default template" checked={isDefault} onChange={setIsDefault} />
+              <Toggle
+                label="Set as the default template"
+                checked={isDefault}
+                onChange={setIsDefault}
+              />
             </div>
             <div className="mt-5 flex justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => setOpen(false)}>

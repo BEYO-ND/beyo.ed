@@ -4,17 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import {
-  Copy,
-  Download,
-  LayoutGrid,
-  List,
-  Pencil,
-  Plus,
-  Search,
-  Star,
-  Trash2,
-} from 'lucide-react'
+import { Copy, Download, LayoutGrid, List, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
 import { api } from '@/lib/api'
 import { createDocument } from '@/lib/createDoc'
 import type { DocStatus, Document, DocType } from '@/lib/types'
@@ -138,7 +128,10 @@ export default function LibraryPage() {
         <div>
           <p className="section-kicker">Your work</p>
           <h1 className="page-title mt-3">My Library</h1>
-          <p className="page-lead">{documents.length} documents stored locally in SQLite — search, filter and pick up where you left off.</p>
+          <p className="page-lead">
+            {documents.length} documents stored locally in SQLite — search, filter and pick up where
+            you left off.
+          </p>
         </div>
         <Button
           onClick={async () => {
@@ -150,67 +143,134 @@ export default function LibraryPage() {
             }
           }}
         >
-          <span className="inline-flex items-center gap-2"><Plus className="h-4 w-4" /> New document</span>
+          <span className="inline-flex items-center gap-2">
+            <Plus className="h-4 w-4" /> New document
+          </span>
         </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-4">
         <div className="relative min-w-[220px] flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-3" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, author, tag…" className="pl-9" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search title, author, tag…"
+            className="pl-9"
+          />
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value as DocStatus | 'all')} className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text">
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value as DocStatus | 'all')}
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+        >
           <option value="all">All statuses</option>
           <option value="draft">Draft</option>
           <option value="review">In review</option>
           <option value="published">Published</option>
           <option value="archived">Archived</option>
         </select>
-        <select value={type} onChange={(e) => setType(e.target.value as DocType | 'all')} className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text">
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value as DocType | 'all')}
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+        >
           <option value="all">All types</option>
         </select>
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text">
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+        >
           {categories.map((c) => (
-            <option key={c} value={c}>{c === 'all' ? 'All categories' : c}</option>
+            <option key={c} value={c}>
+              {c === 'all' ? 'All categories' : c}
+            </option>
           ))}
         </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text">
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as typeof sort)}
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+        >
           <option value="updated">Recently updated</option>
           <option value="created">Recently created</option>
           <option value="title">Title A–Z</option>
         </select>
         <div className="flex rounded-xl border border-border">
-          <button type="button" onClick={() => setView('grid')} className={`p-2.5 ${view === 'grid' ? 'bg-surface text-text' : 'text-text-2'}`} aria-label="Grid view">
+          <button
+            type="button"
+            onClick={() => setView('grid')}
+            className={`p-2.5 ${view === 'grid' ? 'bg-surface text-text' : 'text-text-2'}`}
+            aria-label="Grid view"
+          >
             <LayoutGrid className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => setView('list')} className={`p-2.5 ${view === 'list' ? 'bg-surface text-text' : 'text-text-2'}`} aria-label="List view">
+          <button
+            type="button"
+            onClick={() => setView('list')}
+            className={`p-2.5 ${view === 'list' ? 'bg-surface text-text' : 'text-text-2'}`}
+            aria-label="List view"
+          >
             <List className="h-4 w-4" />
           </button>
         </div>
       </div>
 
       {loading ? (
-        <Card><p className="text-sm text-text-2">Loading library…</p></Card>
+        <Card>
+          <p className="text-sm text-text-2">Loading library…</p>
+        </Card>
       ) : filtered.length === 0 ? (
-        <EmptyState title="No documents found" description="Adjust filters or create a new document." />
+        <EmptyState
+          title="No documents found"
+          description="Adjust filters or create a new document."
+        />
       ) : view === 'grid' ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((d) => (
-            <motion.div key={d.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="group">
+            <motion.div
+              key={d.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="group"
+            >
               <Card className="flex h-full flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
                   <Badge variant="outline">{d.type.replace(/-/g, ' ')}</Badge>
-                  <button type="button" onClick={() => setDocuments((prev) => prev.map((x) => (x.id === d.id ? { ...x, favorites: !x.favorites } : x)))} className="text-text-3 hover:text-amber-400" aria-label="Toggle favorite">
-                    <Star className={`h-4 w-4 ${d.favorites ? 'fill-amber-400 text-amber-400' : ''}`} />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDocuments((prev) =>
+                        prev.map((x) => (x.id === d.id ? { ...x, favorites: !x.favorites } : x))
+                      )
+                    }
+                    className="text-text-3 hover:text-amber-400"
+                    aria-label="Toggle favorite"
+                  >
+                    <Star
+                      className={`h-4 w-4 ${d.favorites ? 'fill-amber-400 text-amber-400' : ''}`}
+                    />
                   </button>
                 </div>
                 <div>
-                  <Link href={`/editor/${d.id}`} className="font-display text-lg font-semibold text-ink hover:text-accent">{d.title}</Link>
-                  <p className="mt-0.5 text-xs text-text-2">{d.author} · {d.category}</p>
+                  <Link
+                    href={`/editor/${d.id}`}
+                    className="font-display text-lg font-semibold text-ink hover:text-accent"
+                  >
+                    {d.title}
+                  </Link>
+                  <p className="mt-0.5 text-xs text-text-2">
+                    {d.author} · {d.category}
+                  </p>
                 </div>
                 <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
-                  <Badge variant={d.status === 'published' ? 'accent' : 'outline'}>{d.status}</Badge>
-                  <span className="text-xs text-text-3">edited {new Date(d.updatedAt).toLocaleDateString()}</span>
+                  <Badge variant={d.status === 'published' ? 'accent' : 'outline'}>
+                    {d.status}
+                  </Badge>
+                  <span className="text-xs text-text-3">
+                    edited {new Date(d.updatedAt).toLocaleDateString()}
+                  </span>
                 </div>
               </Card>
             </motion.div>
@@ -233,15 +293,59 @@ export default function LibraryPage() {
                 <tr key={d.id} className="border-t border-border">
                   <td className="px-4 py-3 font-bold text-text">{d.title}</td>
                   <td className="px-4 py-3 text-text-2">{d.type}</td>
-                  <td className="px-4 py-3"><Badge variant={d.status === 'published' ? 'accent' : 'outline'}>{d.status}</Badge></td>
-                  <td className="px-4 py-3 text-text-2">{new Date(d.updatedAt).toLocaleDateString()}</td>
+                  <td className="px-4 py-3">
+                    <Badge variant={d.status === 'published' ? 'accent' : 'outline'}>
+                      {d.status}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3 text-text-2">
+                    {new Date(d.updatedAt).toLocaleDateString()}
+                  </td>
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex gap-1">
-                      <Button variant="outline" size="sm" onClick={() => router.push(`/editor/${d.id}`)} title="Open"><Pencil className="h-3.5 w-3.5" /></Button>
-                      <Button variant="outline" size="sm" onClick={() => { setRenaming(d); setRenameValue(d.title) }} title="Rename"><Pencil className="h-3.5 w-3.5" /></Button>
-                      <Button variant="outline" size="sm" onClick={() => duplicate(d)} title="Duplicate"><Copy className="h-3.5 w-3.5" /></Button>
-                      <Button variant="outline" size="sm" onClick={() => exportDoc(d, 'pdf')} title="Export"><Download className="h-3.5 w-3.5" /></Button>
-                      <Button variant="outline" size="sm" onClick={() => setDeleting(d)} title="Delete"><Trash2 className="h-3.5 w-3.5" /></Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => router.push(`/editor/${d.id}`)}
+                        title="Open"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setRenaming(d)
+                          setRenameValue(d.title)
+                        }}
+                        title="Rename"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => duplicate(d)}
+                        title="Duplicate"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => exportDoc(d, 'pdf')}
+                        title="Export"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setDeleting(d)}
+                        title="Delete"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -260,13 +364,25 @@ export default function LibraryPage() {
       />
 
       {renaming && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setRenaming(null)}>
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 className="mb-4 font-display text-xl font-semibold tracking-tight text-ink">Rename document</h2>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setRenaming(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-border bg-surface p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="mb-4 font-display text-xl font-semibold tracking-tight text-ink">
+              Rename document
+            </h2>
             <Input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} autoFocus />
             <div className="mt-6 flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setRenaming(null)}>Cancel</Button>
-              <Button size="sm" onClick={() => saveRename(renaming)}>Save</Button>
+              <Button variant="outline" size="sm" onClick={() => setRenaming(null)}>
+                Cancel
+              </Button>
+              <Button size="sm" onClick={() => saveRename(renaming)}>
+                Save
+              </Button>
             </div>
           </div>
         </div>

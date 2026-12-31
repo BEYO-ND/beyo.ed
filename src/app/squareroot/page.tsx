@@ -52,8 +52,10 @@ const problems: Problem[] = [
     sinhalaQuestion: '√52 අගය දශම ස්ථානයකට තක්සේරු කරන්න',
     hint: '√49=7 and √64=8. 52 is closer to 49',
     answer: 7.2,
-    explanation: '√49=7 and √64=8. 52 is 3 away from 49 and 12 away from 64. The exact value is about 7.2',
-    sinhalaExplanation: '√49=7 සහ √64=8. 52 වේ 49ට සිට 3ක් දුරින් සහ 64ට සිට 12ක් දුරින්. නිවැරදි අගය ආසන්න වශයෙන් 7.2',
+    explanation:
+      '√49=7 and √64=8. 52 is 3 away from 49 and 12 away from 64. The exact value is about 7.2',
+    sinhalaExplanation:
+      '√49=7 සහ √64=8. 52 වේ 49ට සිට 3ක් දුරින් සහ 64ට සිට 12ක් දුරින්. නිවැරදි අගය ආසන්න වශයෙන් 7.2',
   },
   {
     id: 4,
@@ -136,12 +138,8 @@ export default function SquareRootPage() {
           >
             <Calculator size={80} />
           </motion.div>
-          <h1 className="text-5xl font-display font-bold mb-4 text-black">
-            Square Roots
-          </h1>
-          <p className="text-2xl text-gray-800">
-            වර්ගමූල | Learn with Fun
-          </p>
+          <h1 className="text-5xl font-display font-bold mb-4 text-black">Square Roots</h1>
+          <p className="text-2xl text-gray-800">වර්ගමූල | Learn with Fun</p>
         </motion.div>
 
         <div className="max-w-4xl mx-auto">
@@ -161,9 +159,7 @@ export default function SquareRootPage() {
                 <h2 className="text-2xl font-display font-bold mb-2">
                   {currentProblemData.question}
                 </h2>
-                <p className="text-lg text-gray-800">
-                  {currentProblemData.sinhalaQuestion}
-                </p>
+                <p className="text-lg text-gray-800">{currentProblemData.sinhalaQuestion}</p>
               </div>
               <Badge variant="black">{currentProblemData.type}</Badge>
             </div>
@@ -222,9 +218,7 @@ export default function SquareRootPage() {
               >
                 <div
                   className={`rounded-xl p-6 text-center border-2 ${
-                    isCorrect
-                      ? 'bg-gray-100 border-green'
-                      : 'bg-gray-100 border-red'
+                    isCorrect ? 'bg-gray-100 border-green' : 'bg-gray-100 border-red'
                   }`}
                 >
                   <motion.div
@@ -244,9 +238,7 @@ export default function SquareRootPage() {
 
                 <div className="bg-gray-100 border-2 border-black rounded-xl p-6">
                   <div className="font-semibold mb-2">Explanation:</div>
-                  <div className="text-gray-800 mb-2">
-                    {currentProblemData.explanation}
-                  </div>
+                  <div className="text-gray-800 mb-2">{currentProblemData.explanation}</div>
                   <div className="text-gray-600 text-sm">
                     {currentProblemData.sinhalaExplanation}
                   </div>
@@ -279,8 +271,8 @@ export default function SquareRootPage() {
                     index === currentProblem
                       ? 'bg-gray-100 border-black'
                       : index < currentProblem
-                      ? 'bg-gray-100 border-green'
-                      : 'bg-white border-gray-200'
+                        ? 'bg-gray-100 border-green'
+                        : 'bg-white border-gray-200'
                   }`}
                 >
                   <div

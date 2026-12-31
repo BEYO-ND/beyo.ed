@@ -1,13 +1,6 @@
 'use client'
 
-import type {
-  Block,
-  Book,
-  CoverConfig,
-  InnerConfig,
-  Section,
-  TemplateV1,
-} from './types'
+import type { Block, Book, CoverConfig, InnerConfig, Section, TemplateV1 } from './types'
 import { uid } from './types'
 
 const STORE_KEY = 'beyoned:platform:v1'
@@ -133,7 +126,9 @@ function seedSections(): Section[] {
       title: 'Problems on Square Roots',
       subtitle: 'වර්ගමූල ප්‍රශ්න',
       blocks: [
-        b('Show that the numbers 36, 64, 72, 100, 121, 150 contain five perfect squares and list them.'),
+        b(
+          'Show that the numbers 36, 64, 72, 100, 121, 150 contain five perfect squares and list them.'
+        ),
         b('The area of a square plot of land is 400 m². Find the length of one side of the plot.'),
       ],
     },

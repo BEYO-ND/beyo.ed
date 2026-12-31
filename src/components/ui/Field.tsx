@@ -10,7 +10,9 @@ interface FieldProps {
 export default function Field({ label, children, className }: FieldProps) {
   return (
     <div className={cn('block', className)}>
-      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-text-2">{label}</span>
+      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-text-2">
+        {label}
+      </span>
       {children}
     </div>
   )

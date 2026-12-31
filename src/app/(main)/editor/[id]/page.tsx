@@ -44,8 +44,16 @@ function EditorInner() {
   if (!doc) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 bg-bg">
-        <p className="font-display text-xl font-semibold tracking-tight text-ink">Document not found.</p>
-        <button type="button" onClick={() => router.push('/library')} className="rounded-xl bg-accent px-5 py-2.5 font-bold text-white">Go to library</button>
+        <p className="font-display text-xl font-semibold tracking-tight text-ink">
+          Document not found.
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push('/library')}
+          className="rounded-xl bg-accent px-5 py-2.5 font-bold text-white"
+        >
+          Go to library
+        </button>
       </div>
     )
   }
@@ -55,7 +63,13 @@ function EditorInner() {
 
 export default function EditorPage() {
   return (
-    <Suspense fallback={<div className="flex h-screen items-center justify-center bg-bg"><Loader2 className="h-8 w-8 animate-spin text-accent" /></div>}>
+    <Suspense
+      fallback={
+        <div className="flex h-screen items-center justify-center bg-bg">
+          <Loader2 className="h-8 w-8 animate-spin text-accent" />
+        </div>
+      }
+    >
       <EditorInner />
     </Suspense>
   )

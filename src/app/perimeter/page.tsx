@@ -6,7 +6,14 @@ import { ArrowLeft, RotateCcw } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
-import { Rectangle, Square, Circle, Semicircle, Pentagon, Hexagon } from '@/components/illustrations/Shapes'
+import {
+  Rectangle,
+  Square,
+  Circle,
+  Semicircle,
+  Pentagon,
+  Hexagon,
+} from '@/components/illustrations/Shapes'
 import GeneratedArt from '@/components/illustrations/GeneratedArt'
 
 type ShapeType = 'rectangle' | 'square' | 'circle' | 'semicircle' | 'pentagon' | 'hexagon'
@@ -44,9 +51,7 @@ const shapes: Shape[] = [
     sinhalaName: 'සමචතුරස්රය',
     icon: <Square size={64} color="#E4002B" />,
     color: '#E4002B',
-    inputs: [
-      { label: 'Side', sinhalaLabel: 'පැත්ත', key: 'side', unit: 'cm' },
-    ],
+    inputs: [{ label: 'Side', sinhalaLabel: 'පැත්ත', key: 'side', unit: 'cm' }],
     calculate: (v) => 4 * v.side,
     description: 'Perimeter = 4 × side',
     sinhalaDescription: 'පරිමිතිය = 4 × පැත්ත',
@@ -57,9 +62,7 @@ const shapes: Shape[] = [
     sinhalaName: 'වෘත්තය',
     icon: <Circle size={64} color="#000000" />,
     color: '#000000',
-    inputs: [
-      { label: 'Radius', sinhalaLabel: 'අරය', key: 'radius', unit: 'cm' },
-    ],
+    inputs: [{ label: 'Radius', sinhalaLabel: 'අරය', key: 'radius', unit: 'cm' }],
     calculate: (v) => 2 * Math.PI * v.radius,
     description: 'Circumference = 2πr',
     sinhalaDescription: 'පරිධිය = 2πr',
@@ -70,9 +73,7 @@ const shapes: Shape[] = [
     sinhalaName: 'අර්ධ වෘත්තය',
     icon: <Semicircle size={64} color="#00A859" />,
     color: '#00A859',
-    inputs: [
-      { label: 'Radius', sinhalaLabel: 'අරය', key: 'radius', unit: 'cm' },
-    ],
+    inputs: [{ label: 'Radius', sinhalaLabel: 'අරය', key: 'radius', unit: 'cm' }],
     calculate: (v) => Math.PI * v.radius + 2 * v.radius,
     description: 'Perimeter = πr + 2r (including diameter)',
     sinhalaDescription: 'පරිමිතිය = πr + 2r (විෂ්කම්භය ඇතුළත්ව)',
@@ -83,9 +84,7 @@ const shapes: Shape[] = [
     sinhalaName: 'සවිධි පංචාස්රය',
     icon: <Pentagon size={64} color="#E4002B" />,
     color: '#E4002B',
-    inputs: [
-      { label: 'Side', sinhalaLabel: 'පැත්ත', key: 'side', unit: 'cm' },
-    ],
+    inputs: [{ label: 'Side', sinhalaLabel: 'පැත්ත', key: 'side', unit: 'cm' }],
     calculate: (v) => 5 * v.side,
     description: 'Perimeter = 5 × side',
     sinhalaDescription: 'පරිමිතිය = 5 × පැත්ත',
@@ -96,9 +95,7 @@ const shapes: Shape[] = [
     sinhalaName: 'සවිධි ෂඩස්රය',
     icon: <Hexagon size={64} color="#000000" />,
     color: '#000000',
-    inputs: [
-      { label: 'Side', sinhalaLabel: 'පැත්ත', key: 'side', unit: 'cm' },
-    ],
+    inputs: [{ label: 'Side', sinhalaLabel: 'පැත්ත', key: 'side', unit: 'cm' }],
     calculate: (v) => 6 * v.side,
     description: 'Perimeter = 6 × side',
     sinhalaDescription: 'පරිමිතිය = 6 × පැත්ත',
@@ -149,12 +146,8 @@ export default function PerimeterPage() {
           animate={{ y: 0, opacity: 1 }}
           className="text-center mb-12"
         >
-          <h1 className="text-5xl font-display font-bold mb-4 text-black">
-            Perimeter Calculator
-          </h1>
-          <p className="text-2xl text-gray-800">
-            හැඩතලවල පරිමිතිය සොයන්න | Calculate Perimeters
-          </p>
+          <h1 className="text-5xl font-display font-bold mb-4 text-black">Perimeter Calculator</h1>
+          <p className="text-2xl text-gray-800">හැඩතලවල පරිමිතිය සොයන්න | Calculate Perimeters</p>
         </motion.div>
 
         <div className="grid lg:grid-cols-2 gap-8">
@@ -202,9 +195,7 @@ export default function PerimeterPage() {
                 >
                   <Card variant="elevated">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-2xl font-display font-bold">
-                        {currentShape.name}
-                      </h2>
+                      <h2 className="text-2xl font-display font-bold">{currentShape.name}</h2>
                       <Badge variant="green">{currentShape.sinhalaName}</Badge>
                     </div>
 
@@ -255,39 +246,42 @@ export default function PerimeterPage() {
               <div className="relative bg-gray-100 border-2 border-black rounded-xl p-8 mb-6 min-h-[300px] flex items-center justify-center overflow-hidden">
                 <GeneratedArt className="absolute inset-0 w-full h-full" />
                 <div className="relative z-10">
-                <AnimatePresence mode="wait">
-                  {selectedShape ? (
-                    <motion.div
-                      key={selectedShape}
-                      initial={{ scale: 0, rotate: -180 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      exit={{ scale: 0, rotate: 180 }}
-                      transition={{ type: 'spring', duration: 0.6 }}
-                      className="text-center"
-                    >
-                      <div className="mb-4 flex justify-center">
-                        {React.cloneElement(
-                          currentShape!.icon as React.ReactElement<{ size?: number; color?: string }>,
-                          { size: 150, color: currentShape!.color }
-                        )}
-                      </div>
-                      <div className="text-lg font-semibold text-gray-800">
-                        {currentShape?.name}
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="text-center text-gray-800"
-                    >
-                      <div className="flex justify-center mb-4">
-                        <Rectangle size={100} color="#00A859" />
-                      </div>
-                      <p>Select a shape to begin</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                  <AnimatePresence mode="wait">
+                    {selectedShape ? (
+                      <motion.div
+                        key={selectedShape}
+                        initial={{ scale: 0, rotate: -180 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        exit={{ scale: 0, rotate: 180 }}
+                        transition={{ type: 'spring', duration: 0.6 }}
+                        className="text-center"
+                      >
+                        <div className="mb-4 flex justify-center">
+                          {React.cloneElement(
+                            currentShape!.icon as React.ReactElement<{
+                              size?: number
+                              color?: string
+                            }>,
+                            { size: 150, color: currentShape!.color }
+                          )}
+                        </div>
+                        <div className="text-lg font-semibold text-gray-800">
+                          {currentShape?.name}
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="text-center text-gray-800"
+                      >
+                        <div className="flex justify-center mb-4">
+                          <Rectangle size={100} color="#00A859" />
+                        </div>
+                        <p>Select a shape to begin</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 

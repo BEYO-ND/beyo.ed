@@ -78,16 +78,36 @@ export default function Dashboard() {
   const stats = useMemo(() => {
     const drafts = documents.filter((d) => d.status === 'draft').length
     const published = documents.filter((d) => d.status === 'published').length
-    const educational = documents.filter((d) =>
-      d.type.startsWith('educational-') ||
-      [
-        'textbook', 'worksheet', 'lesson-notes', 'lecture-notes', 'question-paper',
-        'mock-examination', 'marking-scheme', 'assessment-document', 'curriculum-document',
-        'course-material', 'educational-report', 'teacher-guide', 'student-guide',
-        'study-guide', 'revision-book', 'practice-exercises', 'learning-activity',
-        'student-handout', 'educational-guide', 'examination-paper', 'answer-sheet',
-        'reference-book', 'educational-article', 'learning-resource', 'model-paper',
-      ].includes(d.type)
+    const educational = documents.filter(
+      (d) =>
+        d.type.startsWith('educational-') ||
+        [
+          'textbook',
+          'worksheet',
+          'lesson-notes',
+          'lecture-notes',
+          'question-paper',
+          'mock-examination',
+          'marking-scheme',
+          'assessment-document',
+          'curriculum-document',
+          'course-material',
+          'educational-report',
+          'teacher-guide',
+          'student-guide',
+          'study-guide',
+          'revision-book',
+          'practice-exercises',
+          'learning-activity',
+          'student-handout',
+          'educational-guide',
+          'examination-paper',
+          'answer-sheet',
+          'reference-book',
+          'educational-article',
+          'learning-resource',
+          'model-paper',
+        ].includes(d.type)
     ).length
     const academic = documents.length - educational
     const favorites = documents.filter((d) => d.favorites).length
@@ -106,7 +126,15 @@ export default function Dashboard() {
       walk(d.content)
       return sum + words
     }, 0)
-    return { total: documents.length, drafts, published, educational, academic, favorites, words: totalWords }
+    return {
+      total: documents.length,
+      drafts,
+      published,
+      educational,
+      academic,
+      favorites,
+      words: totalWords,
+    }
   }, [documents])
 
   async function quickCreate(type: Parameters<typeof createDocument>[0]['type']) {
@@ -140,12 +168,14 @@ export default function Dashboard() {
               <span className="block text-emerald-200/90">looks as good as it reads.</span>
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-7 text-white/75">
-              Write textbooks, research papers, worksheets and guides in one calm, professional studio.
-              Everything stays local — your work, your machine, your pace.
+              Write textbooks, research papers, worksheets and guides in one calm, professional
+              studio. Everything stays local — your work, your machine, your pace.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button variant="primary" size="lg" onClick={() => quickCreate('research-paper')}>
-                <span className="inline-flex items-center gap-2"><FilePlus2 className="h-4 w-4" /> New Research Paper</span>
+                <span className="inline-flex items-center gap-2">
+                  <FilePlus2 className="h-4 w-4" /> New Research Paper
+                </span>
               </Button>
               <button
                 type="button"
@@ -163,11 +193,19 @@ export default function Dashboard() {
                 { label: 'Documents', value: stats.total, note: 'in your library' },
                 { label: 'Published', value: stats.published, note: 'ready to share' },
                 { label: 'Drafts', value: stats.drafts, note: 'in progress' },
-                { label: 'Words written', value: stats.words.toLocaleString(), note: 'across all docs' },
+                {
+                  label: 'Words written',
+                  value: stats.words.toLocaleString(),
+                  note: 'across all docs',
+                },
               ].map((s) => (
                 <div key={s.label} className="bg-[#0a3d33]/60 p-5 backdrop-blur-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">{s.label}</p>
-                  <p className="mt-2 font-display text-3xl font-bold tracking-tight text-white">{s.value}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">
+                    {s.label}
+                  </p>
+                  <p className="mt-2 font-display text-3xl font-bold tracking-tight text-white">
+                    {s.value}
+                  </p>
                   <p className="mt-1 text-[11px] text-white/50">{s.note}</p>
                 </div>
               ))}
@@ -177,7 +215,10 @@ export default function Dashboard() {
 
         <div className="relative border-t border-white/10 px-8 py-4 md:px-10 lg:px-12">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-medium tracking-wide text-white/55">
-            <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />Local-first &amp; private</span>
+            <span className="inline-flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              Local-first &amp; private
+            </span>
             <span>SQLite storage</span>
             <span>Offline friendly</span>
             <span className="hidden sm:inline">PDF · DOCX · HTML export</span>
@@ -190,10 +231,17 @@ export default function Dashboard() {
         <div className="section-rule">
           <div>
             <p className="section-kicker">Start writing</p>
-            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink md:text-[2rem]">Quick create</h2>
-            <p className="mt-1 text-sm text-text-2">Pick a format and begin — structure is ready for you.</p>
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink md:text-[2rem]">
+              Quick create
+            </h2>
+            <p className="mt-1 text-sm text-text-2">
+              Pick a format and begin — structure is ready for you.
+            </p>
           </div>
-          <Link href="/library" className="hidden items-center gap-1.5 text-sm font-semibold text-accent transition hover:text-accent-strong sm:inline-flex">
+          <Link
+            href="/library"
+            className="hidden items-center gap-1.5 text-sm font-semibold text-accent transition hover:text-accent-strong sm:inline-flex"
+          >
             Open library <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -213,14 +261,21 @@ export default function Dashboard() {
                 <FilePlus2 className="h-[18px] w-[18px]" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[14px] font-semibold text-text group-hover:text-ink">{p.label}</span>
-                <span className="mt-1 block text-[12px] leading-relaxed text-text-2">{p.description}</span>
+                <span className="block text-[14px] font-semibold text-text group-hover:text-ink">
+                  {p.label}
+                </span>
+                <span className="mt-1 block text-[12px] leading-relaxed text-text-2">
+                  {p.description}
+                </span>
               </span>
             </motion.button>
           ))}
         </div>
         <div className="mt-4 flex sm:hidden">
-          <Link href="/library" className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+          <Link
+            href="/library"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent"
+          >
             Open library <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -231,10 +286,15 @@ export default function Dashboard() {
         <div className="section-rule">
           <div>
             <p className="section-kicker">Your work</p>
-            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink md:text-[2rem]">Recent documents</h2>
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink md:text-[2rem]">
+              Recent documents
+            </h2>
             <p className="mt-1 text-sm text-text-2">Pick up where you left off.</p>
           </div>
-          <Link href="/library" className="hidden items-center gap-1.5 text-sm font-semibold text-accent transition hover:text-accent-strong sm:inline-flex">
+          <Link
+            href="/library"
+            className="hidden items-center gap-1.5 text-sm font-semibold text-accent transition hover:text-accent-strong sm:inline-flex"
+          >
             My Library <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -252,7 +312,9 @@ export default function Dashboard() {
             description="Create your first research paper, textbook or worksheet to get started."
             action={
               <Button onClick={() => quickCreate('research-paper')}>
-                <span className="inline-flex items-center gap-2"><Plus className="h-4 w-4" /> Create a document</span>
+                <span className="inline-flex items-center gap-2">
+                  <Plus className="h-4 w-4" /> Create a document
+                </span>
               </Button>
             }
           />
@@ -275,10 +337,19 @@ export default function Dashboard() {
                         {d.title}
                       </p>
                       <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-3">
-                        {d.type.replace(/-/g, ' ')} <span className="mx-1 text-border-strong">·</span> {d.category}
+                        {d.type.replace(/-/g, ' ')}{' '}
+                        <span className="mx-1 text-border-strong">·</span> {d.category}
                       </p>
                     </div>
-                    <Badge variant={d.status === 'published' ? 'accent' : d.status === 'draft' ? 'outline' : 'amber'}>
+                    <Badge
+                      variant={
+                        d.status === 'published'
+                          ? 'accent'
+                          : d.status === 'draft'
+                            ? 'outline'
+                            : 'amber'
+                      }
+                    >
                       {d.status}
                     </Badge>
                   </div>
@@ -303,7 +374,9 @@ export default function Dashboard() {
         <div className="section-rule">
           <div>
             <p className="section-kicker">At a glance</p>
-            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink md:text-[2rem]">Studio overview</h2>
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink md:text-[2rem]">
+              Studio overview
+            </h2>
           </div>
         </div>
 
@@ -316,14 +389,21 @@ export default function Dashboard() {
                 </span>
                 <h3 className="font-display text-lg font-semibold text-ink">Saved templates</h3>
               </div>
-              <Link href="/templates" className="text-xs font-semibold text-accent hover:underline">View all</Link>
+              <Link href="/templates" className="text-xs font-semibold text-accent hover:underline">
+                View all
+              </Link>
             </div>
             {templates.length === 0 ? (
-              <p className="text-sm leading-relaxed text-text-2">No templates saved yet. Create one to speed up your next document.</p>
+              <p className="text-sm leading-relaxed text-text-2">
+                No templates saved yet. Create one to speed up your next document.
+              </p>
             ) : (
               <ul className="space-y-2">
                 {templates.slice(0, 5).map((t) => (
-                  <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg-warm/50 px-3.5 py-3">
+                  <li
+                    key={t.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg-warm/50 px-3.5 py-3"
+                  >
                     <span className="truncate text-sm font-medium text-text">{t.name}</span>
                     {t.isDefault && <Badge variant="accent">Default</Badge>}
                   </li>
@@ -340,14 +420,21 @@ export default function Dashboard() {
                 </span>
                 <h3 className="font-display text-lg font-semibold text-ink">Recently exported</h3>
               </div>
-              <Link href="/exports" className="text-xs font-semibold text-accent hover:underline">Exports</Link>
+              <Link href="/exports" className="text-xs font-semibold text-accent hover:underline">
+                Exports
+              </Link>
             </div>
             {exports.length === 0 ? (
-              <p className="text-sm leading-relaxed text-text-2">Nothing exported yet — your PDF, DOCX and HTML outputs will appear here.</p>
+              <p className="text-sm leading-relaxed text-text-2">
+                Nothing exported yet — your PDF, DOCX and HTML outputs will appear here.
+              </p>
             ) : (
               <ul className="space-y-2">
                 {exports.slice(0, 5).map((e) => (
-                  <li key={e.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg-warm/50 px-3.5 py-3">
+                  <li
+                    key={e.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg-warm/50 px-3.5 py-3"
+                  >
                     <span className="truncate text-sm font-medium text-text">{e.fileName}</span>
                     <Badge variant="outline">{e.format}</Badge>
                   </li>
@@ -364,16 +451,28 @@ export default function Dashboard() {
                 </span>
                 <h3 className="font-display text-lg font-semibold text-ink">Publications</h3>
               </div>
-              <Link href="/publishing" className="text-xs font-semibold text-accent hover:underline">Publishing</Link>
+              <Link
+                href="/publishing"
+                className="text-xs font-semibold text-accent hover:underline"
+              >
+                Publishing
+              </Link>
             </div>
             {publications.length === 0 ? (
-              <p className="text-sm leading-relaxed text-text-2">No publications yet. When you publish a document, it will show up here.</p>
+              <p className="text-sm leading-relaxed text-text-2">
+                No publications yet. When you publish a document, it will show up here.
+              </p>
             ) : (
               <ul className="space-y-2">
                 {publications.slice(0, 5).map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg-warm/50 px-3.5 py-3">
+                  <li
+                    key={p.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg-warm/50 px-3.5 py-3"
+                  >
                     <span className="truncate text-sm font-medium text-text">{p.title}</span>
-                    <Badge variant={p.status === 'published' ? 'accent' : 'outline'}>{p.status}</Badge>
+                    <Badge variant={p.status === 'published' ? 'accent' : 'outline'}>
+                      {p.status}
+                    </Badge>
                   </li>
                 ))}
               </ul>
@@ -385,7 +484,9 @@ export default function Dashboard() {
       <footer className="border-t border-border pt-6">
         <div className="flex flex-col gap-2 text-[12px] text-text-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-medium text-text-2">
-            <span className="font-display text-[15px] font-semibold text-ink">Beyon<span className="text-accent">.ed</span></span>
+            <span className="font-display text-[15px] font-semibold text-ink">
+              Beyon<span className="text-accent">.ed</span>
+            </span>
             <span className="mx-2 text-border-strong">·</span>
             Education &amp; Publication Studio
           </p>

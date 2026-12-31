@@ -164,11 +164,26 @@ export interface TemplateConfig {
   paragraphFontSize?: number
   lineSpacing?: number
   paragraphSpacing?: number
-  headingStyles?: Record<string, { fontSize: number; bold: boolean; color?: string; fontFamily?: string }>
+  headingStyles?: Record<
+    string,
+    { fontSize: number; bold: boolean; color?: string; fontFamily?: string }
+  >
   paragraphStyles?: Record<string, { fontSize: number; color?: string; italic?: boolean }>
   pageBackground?: string
-  header?: { enabled: boolean; text?: string; alignment?: string; fontSize?: number; color?: string } | null
-  footer?: { enabled: boolean; text?: string; alignment?: string; fontSize?: number; color?: string } | null
+  header?: {
+    enabled: boolean
+    text?: string
+    alignment?: string
+    fontSize?: number
+    color?: string
+  } | null
+  footer?: {
+    enabled: boolean
+    text?: string
+    alignment?: string
+    fontSize?: number
+    color?: string
+  } | null
   pageNumbers?: { enabled: boolean; start: number; format: 'arabic' | 'roman' | 'letters' } | null
   firstPageHeaderFooter?: { headerEnabled: boolean; footerEnabled: boolean } | null
   columns?: number
@@ -235,7 +250,6 @@ export type ReferenceType =
   | 'techreport'
   | 'thesis'
   | 'dissertation'
-
   | 'report'
 
 export interface Reference {

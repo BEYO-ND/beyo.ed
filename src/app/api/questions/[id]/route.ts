@@ -9,7 +9,13 @@ export async function PATCH(_req: NextRequest, { params }: { params: Promise<{ i
   const now = Date.now()
   await db.execute({
     sql: 'UPDATE questionsets SET name = COALESCE(?, name), doc_type = COALESCE(?, doc_type), questions_json = COALESCE(?, questions_json), updated_at = ? WHERE id = ?',
-    args: [String(body.name ?? '') || null, (body.docType as string) || null, body.questions ? JSON.stringify(body.questions) : null, now, id],
+    args: [
+      String(body.name ?? '') || null,
+      (body.docType as string) || null,
+      body.questions ? JSON.stringify(body.questions) : null,
+      now,
+      id,
+    ],
   })
   const result = await db.execute({ sql: 'SELECT * FROM questionsets WHERE id = ?', args: [id] })
   const row = result.rows[0]

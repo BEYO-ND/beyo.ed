@@ -52,14 +52,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="leading-none">
           <div className="font-display text-[22px] font-bold tracking-[-0.01em] text-ink">
-            Bey<span className="text-accent">on</span><span className="text-ink/70">.ed</span>
+            Bey<span className="text-accent">on</span>
+            <span className="text-ink/70">.ed</span>
           </div>
-          <div className="mt-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-text-3">Education &amp; Publishing</div>
+          <div className="mt-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-text-3">
+            Education &amp; Publishing
+          </div>
         </div>
       </div>
 
       <div className="px-4 pt-5 pb-2">
-        <p className="px-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-3">Workspace</p>
+        <p className="px-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-3">
+          Workspace
+        </p>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4">
         {NAV_ITEMS.map((item) => {
@@ -76,7 +81,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   : 'text-text-2 hover:bg-surface-2 hover:text-text'
               )}
             >
-              <Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-white/90' : 'text-text-3 group-hover:text-accent')} />
+              <Icon
+                className={cn(
+                  'h-[18px] w-[18px] shrink-0',
+                  active ? 'text-white/90' : 'text-text-3 group-hover:text-accent'
+                )}
+              />
               <span className="truncate">{item.label}</span>
             </Link>
           )
@@ -86,7 +96,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="border-t border-border p-4">
         <div className="rounded-xl border border-border bg-bg-warm p-4">
           <p className="font-display text-sm font-semibold text-ink">Local-first studio</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-text-2">Your documents stay on this machine. SQLite, offline friendly.</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-text-2">
+            Your documents stay on this machine. SQLite, offline friendly.
+          </p>
         </div>
       </div>
     </aside>
@@ -153,8 +165,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {mobileNav}
         <header className="sticky top-0 z-30 hidden h-[72px] items-center justify-between border-b border-border bg-header-bg px-8 backdrop-blur md:flex">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-3">Beyond Studio</p>
-            <p className="mt-0.5 text-sm font-medium text-text-2">Education &amp; Publication Workspace</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-3">
+              Beyond Studio
+            </p>
+            <p className="mt-0.5 text-sm font-medium text-text-2">
+              Education &amp; Publication Workspace
+            </p>
           </div>
           <div className="flex items-center gap-4">
             <span className="hidden items-center gap-2 text-xs font-medium text-text-3 lg:inline-flex">
@@ -167,7 +183,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-text-2 transition hover:bg-surface-2 hover:text-text"
               aria-label="Toggle appearance"
             >
-              {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              {theme === 'dark' ? (
+                <Sun className="h-3.5 w-3.5" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" />
+              )}
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>
           </div>

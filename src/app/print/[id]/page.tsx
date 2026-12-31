@@ -43,7 +43,9 @@ function PrintInner() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
         <p className="font-bold">Not found.</p>
-        <Link href="/" className="text-green underline">Back to library</Link>
+        <Link href="/" className="text-green underline">
+          Back to library
+        </Link>
       </div>
     )
   }

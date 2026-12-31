@@ -72,26 +72,56 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
       {iconBtn('Undo', Undo2, () => editor.chain().undo().run(), false, !editor.can().undo())}
       {iconBtn('Redo', Redo2, () => editor.chain().redo().run(), false, !editor.can().redo())}
       <span className="mx-1 h-6 w-px bg-border" />
-      {iconBtn('Bold', Bold, () => editor.chain().toggleMark('bold').run(), editor.can().toggleMark('bold'))}
-      {iconBtn('Italic', Italic, () => editor.chain().toggleMark('italic').run(), editor.can().toggleMark('italic'))}
+      {iconBtn(
+        'Bold',
+        Bold,
+        () => editor.chain().toggleMark('bold').run(),
+        editor.can().toggleMark('bold')
+      )}
+      {iconBtn(
+        'Italic',
+        Italic,
+        () => editor.chain().toggleMark('italic').run(),
+        editor.can().toggleMark('italic')
+      )}
       {iconBtn('Underline', Underline, () => editor.chain().toggleMark('underline').run())}
       {iconBtn('Strikethrough', Strikethrough, () => editor.chain().toggleMark('strike').run())}
       {iconBtn('Superscript', Superscript, () => editor.chain().focus().toggleSuperscript().run())}
       {iconBtn('Subscript', Subscript, () => editor.chain().focus().toggleSubscript().run())}
-      {iconBtn('Text color', Palette, () => editor.chain().focus().setMark('textColor', { color: '#e4002b' }).run())}
-      {iconBtn('Highlight', Highlighter, () => editor.chain().focus().toggleMark('highlight', { color: '#ffe58f' }).run())}
-      {iconBtn('Font size', Type, () => editor.chain().focus().setMark('fontSize', { fontSize: '22px' }).run())}
-      {iconBtn('Font family', Type, () => editor.chain().focus().setFontFamily('Georgia, serif').run())}
+      {iconBtn('Text color', Palette, () =>
+        editor.chain().focus().setMark('textColor', { color: '#e4002b' }).run()
+      )}
+      {iconBtn('Highlight', Highlighter, () =>
+        editor.chain().focus().toggleMark('highlight', { color: '#ffe58f' }).run()
+      )}
+      {iconBtn('Font size', Type, () =>
+        editor.chain().focus().setMark('fontSize', { fontSize: '22px' }).run()
+      )}
+      {iconBtn('Font family', Type, () =>
+        editor.chain().focus().setFontFamily('Georgia, serif').run()
+      )}
       <span className="mx-1 h-6 w-px bg-border" />
       {iconBtn('Align left', AlignLeft, () => editor.chain().focus().setTextAlign('left').run())}
-      {iconBtn('Align center', AlignCenter, () => editor.chain().focus().setTextAlign('center').run())}
+      {iconBtn('Align center', AlignCenter, () =>
+        editor.chain().focus().setTextAlign('center').run()
+      )}
       {iconBtn('Align right', AlignRight, () => editor.chain().focus().setTextAlign('right').run())}
-      {iconBtn('Align justify', AlignJustify, () => editor.chain().focus().setTextAlign('justify').run())}
-      {iconBtn('Heading 1', Heading1, () => editor.chain().focus().toggleHeading({ level: 1 }).run())}
-      {iconBtn('Heading 2', Heading2, () => editor.chain().focus().toggleHeading({ level: 2 }).run())}
-      {iconBtn('Heading 3', Heading3, () => editor.chain().focus().toggleHeading({ level: 3 }).run())}
+      {iconBtn('Align justify', AlignJustify, () =>
+        editor.chain().focus().setTextAlign('justify').run()
+      )}
+      {iconBtn('Heading 1', Heading1, () =>
+        editor.chain().focus().toggleHeading({ level: 1 }).run()
+      )}
+      {iconBtn('Heading 2', Heading2, () =>
+        editor.chain().focus().toggleHeading({ level: 2 }).run()
+      )}
+      {iconBtn('Heading 3', Heading3, () =>
+        editor.chain().focus().toggleHeading({ level: 3 }).run()
+      )}
       {iconBtn('Bullet list', List, () => editor.chain().focus().toggleBulletList().run())}
-      {iconBtn('Numbered list', ListOrdered, () => editor.chain().focus().toggleOrderedList().run())}
+      {iconBtn('Numbered list', ListOrdered, () =>
+        editor.chain().focus().toggleOrderedList().run()
+      )}
       {iconBtn('Quote', Quote, () => editor.chain().focus().toggleBlockquote().run())}
       {iconBtn('Code block', Code, () => editor.chain().focus().toggleCodeBlock().run())}
       {iconBtn('Divider', Minus, () => editor.chain().focus().setHorizontalRule().run())}

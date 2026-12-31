@@ -13,7 +13,8 @@ const CHARS_PER_LINE = 95
 
 export function estimateSectionLines(section: Section, inner: InnerConfig): number {
   const headingLines =
-    Math.ceil((section.title.length + (section.subtitle?.length ?? 0) + 4) / (CHARS_PER_LINE - 8)) + 1
+    Math.ceil((section.title.length + (section.subtitle?.length ?? 0) + 4) / (CHARS_PER_LINE - 8)) +
+    1
   const items = section.blocks.reduce((sum, b) => {
     const lines = Math.ceil(b.text.length / CHARS_PER_LINE)
     return sum + Math.max(1, lines) + 0.6

@@ -21,8 +21,7 @@ export default function InnerPage({
     inner.fontFamily === 'serif'
       ? "Georgia, 'Times New Roman', serif"
       : "var(--font-nunito), 'Noto Sans Sinhala', 'Segoe UI', system-ui, sans-serif"
-  const headingBase =
-    inner.headingSize === 'large' ? 'text-2xl md:text-[26px]' : 'text-lg'
+  const headingBase = inner.headingSize === 'large' ? 'text-2xl md:text-[26px]' : 'text-lg'
 
   return (
     <div
@@ -52,14 +51,7 @@ export default function InnerPage({
               <ol className={inner.headingSize === 'large' ? 'mt-[0.4em]' : 'mt-[0.3em]'}>
                 {sec.blocks.map((bl, bi) => {
                   const qLabel = blockLabel(inner.questionNumbering, bi + 1)
-                  return (
-                    <BlockRow
-                      key={bl.id}
-                      block={bl}
-                      label={qLabel}
-                      inner={inner}
-                    />
-                  )
+                  return <BlockRow key={bl.id} block={bl} label={qLabel} inner={inner} />
                 })}
               </ol>
             </section>
@@ -69,10 +61,7 @@ export default function InnerPage({
 
       {/* footer: page number + logo watermark (sample style) */}
       <div className="pointer-events-none absolute left-0 right-0 bottom-[2.2%] flex items-end justify-between px-[8%]">
-        <span
-          className="mb-[0.6%] text-gray-500"
-          style={{ fontSize: '2.6cqw' }}
-        >
+        <span className="mb-[0.6%] text-gray-500" style={{ fontSize: '2.6cqw' }}>
           {inner.showPageNumbers ? pageIndex : ''}
         </span>
         {inner.showLogoMark && (
@@ -88,13 +77,19 @@ export default function InnerPage({
   )
 }
 
-function BlockRow({ block, label, inner }: { block: Block; label: string | null; inner: InnerConfig }) {
+function BlockRow({
+  block,
+  label,
+  inner,
+}: {
+  block: Block
+  label: string | null
+  inner: InnerConfig
+}) {
   void inner
   return (
     <li className="mb-[0.35em] flex" style={{ fontSize: '3.1cqw', lineHeight: 1.55 }}>
-      {label && (
-        <span className="w-[4.5%] shrink-0 grow-0 font-semibold text-black">{label}</span>
-      )}
+      {label && <span className="w-[4.5%] shrink-0 grow-0 font-semibold text-black">{label}</span>}
       <span className="text-gray-900 whitespace-pre-wrap">{block.text}</span>
     </li>
   )

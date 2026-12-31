@@ -73,7 +73,8 @@ export async function POST(req: NextRequest) {
   const author = String(body.author ?? 'Local Author')
 
   if (!title) return NextResponse.json({ error: 'Title is required' }, { status: 400 })
-  if (!ALL_DOC_TYPES.includes(type)) return NextResponse.json({ error: 'Invalid document type' }, { status: 400 })
+  if (!ALL_DOC_TYPES.includes(type))
+    return NextResponse.json({ error: 'Invalid document type' }, { status: 400 })
   if (!['draft', 'review', 'published', 'archived'].includes(status)) {
     return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
   }
@@ -113,5 +114,7 @@ export async function POST(req: NextRequest) {
     ],
   })
 
-  return NextResponse.json({ document: { id, title, type, status, createdAt: now, updatedAt: now } })
+  return NextResponse.json({
+    document: { id, title, type, status, createdAt: now, updatedAt: now },
+  })
 }

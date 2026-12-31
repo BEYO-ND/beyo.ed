@@ -25,10 +25,7 @@ const ORBS: Orb[] = [
   { cx: 730, cy: 460, r: 76, color: '#E4002B', opacity: 0.14 },
 ]
 
-export default function GeneratedArt({
-  variant = 'constellation',
-  className,
-}: GeneratedArtProps) {
+export default function GeneratedArt({ variant = 'constellation', className }: GeneratedArtProps) {
   return (
     <svg
       viewBox="0 0 800 600"

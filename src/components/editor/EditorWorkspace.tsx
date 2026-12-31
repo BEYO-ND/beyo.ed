@@ -16,7 +16,12 @@ import { useToast } from '@/components/ui/Toast'
 
 type SaveState = 'saved' | 'saving' | 'error'
 
-interface MarginSettings { top: number; right: number; bottom: number; left: number }
+interface MarginSettings {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
 interface PageDesignSettings {
   pageSize: 'a4' | 'a3' | 'letter' | 'legal' | 'custom'
   orientation: 'portrait' | 'landscape'
@@ -25,9 +30,25 @@ interface PageDesignSettings {
   margins: MarginSettings
   columns: number
   background: string
-  header: { enabled: boolean; text: string; alignment: 'left' | 'center' | 'right'; fontSize: number } | null
-  footer: { enabled: boolean; text: string; alignment: 'left' | 'center' | 'right'; fontSize: number; showPageNumber: boolean } | null
-  pageNumbers: { enabled: boolean; start: number; format: 'arabic' | 'roman' | 'letters'; fontSize: number } | null
+  header: {
+    enabled: boolean
+    text: string
+    alignment: 'left' | 'center' | 'right'
+    fontSize: number
+  } | null
+  footer: {
+    enabled: boolean
+    text: string
+    alignment: 'left' | 'center' | 'right'
+    fontSize: number
+    showPageNumber: boolean
+  } | null
+  pageNumbers: {
+    enabled: boolean
+    start: number
+    format: 'arabic' | 'roman' | 'letters'
+    fontSize: number
+  } | null
   borders: { enabled: boolean; color: string; thickness: number } | null
 }
 
@@ -50,21 +71,40 @@ const PAGE_SIZE_MAP: Record<string, { label: string; widthMm: number; heightMm: 
   legal: { label: 'Legal', widthMm: 215.9, heightMm: 355.6 },
 }
 
-function PageSheet({ doc, design, editor }: { doc: Document; design: PageDesignSettings; editor: Editor | null }) {
+function PageSheet({
+  doc,
+  design,
+  editor,
+}: {
+  doc: Document
+  design: PageDesignSettings
+  editor: Editor | null
+}) {
   const isLandscape = design.orientation === 'landscape'
   const size = PAGE_SIZE_MAP[design.pageSize] ?? PAGE_SIZE_MAP.a4
   const widthMm = design.pageSize === 'custom' ? Number(design.widthMm ?? 210) : size.widthMm
   const heightMm = design.pageSize === 'custom' ? Number(design.heightMm ?? 297) : size.heightMm
-  const width = Math.max(240, (isLandscape ? heightMm : widthMm) * 96 / 25.4)
-  const height = Math.max(340, (isLandscape ? widthMm : heightMm) * 96 / 25.4)
-  const px = (mm: number) => Math.max(6, mm * 96 / 25.4)
+  const width = Math.max(240, ((isLandscape ? heightMm : widthMm) * 96) / 25.4)
+  const height = Math.max(340, ((isLandscape ? widthMm : heightMm) * 96) / 25.4)
+  const px = (mm: number) => Math.max(6, (mm * 96) / 25.4)
 
   const pageNumberText = useMemo(() => {
     if (!design.pageNumbers?.enabled) return ''
     const start = design.pageNumbers.start || 1
     const format = design.pageNumbers.format
     if (format === 'roman') {
-      const map: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X' }
+      const map: Record<number, string> = {
+        1: 'I',
+        2: 'II',
+        3: 'III',
+        4: 'IV',
+        5: 'V',
+        6: 'VI',
+        7: 'VII',
+        8: 'VIII',
+        9: 'IX',
+        10: 'X',
+      }
       return map[start] ?? String(start)
     }
     if (format === 'letters') {
@@ -81,7 +121,12 @@ function PageSheet({ doc, design, editor }: { doc: Document; design: PageDesignS
   }, [design.pageNumbers])
 
   if (!editor) {
-    return <div className="editor-canvas-page mx-auto rounded-lg border border-border bg-white shadow-lg" style={{ width, height }} />
+    return (
+      <div
+        className="editor-canvas-page mx-auto rounded-lg border border-border bg-white shadow-lg"
+        style={{ width, height }}
+      />
+    )
   }
 
   return (
@@ -99,7 +144,13 @@ function PageSheet({ doc, design, editor }: { doc: Document; design: PageDesignS
       {design.header?.enabled && design.header.text ? (
         <div
           className="flex items-center text-black"
-          style={{ fontSize: design.header.fontSize, textAlign: design.header.alignment, borderBottom: '1px solid #e5e7eb', paddingBottom: 4, marginBottom: 8 }}
+          style={{
+            fontSize: design.header.fontSize,
+            textAlign: design.header.alignment,
+            borderBottom: '1px solid #e5e7eb',
+            paddingBottom: 4,
+            marginBottom: 8,
+          }}
         >
           {design.header.text}
         </div>
@@ -108,17 +159,28 @@ function PageSheet({ doc, design, editor }: { doc: Document; design: PageDesignS
         <EditorContent editor={editor} />
       </div>
       {design.footer?.enabled ? (
-        <div className="mt-4 text-black" style={{ fontSize: design.footer.fontSize, textAlign: design.footer.alignment }}>
-          {design.footer.showPageNumber && design.pageNumbers?.enabled ? pageNumberText : design.footer.text}
+        <div
+          className="mt-4 text-black"
+          style={{ fontSize: design.footer.fontSize, textAlign: design.footer.alignment }}
+        >
+          {design.footer.showPageNumber && design.pageNumbers?.enabled
+            ? pageNumberText
+            : design.footer.text}
         </div>
       ) : null}
       {design.pageNumbers?.enabled ? (
-        <div className="absolute bottom-2 right-3 text-gray-500" style={{ fontSize: design.pageNumbers.fontSize }}>
+        <div
+          className="absolute bottom-2 right-3 text-gray-500"
+          style={{ fontSize: design.pageNumbers.fontSize }}
+        >
           {pageNumberText}
         </div>
       ) : null}
       {design.borders?.enabled ? (
-        <div className="pointer-events-none absolute inset-0 rounded-md" style={{ border: `${design.borders.thickness ?? 1}px solid ${design.borders.color}` }} />
+        <div
+          className="pointer-events-none absolute inset-0 rounded-md"
+          style={{ border: `${design.borders.thickness ?? 1}px solid ${design.borders.color}` }}
+        />
       ) : null}
     </div>
   )
@@ -142,7 +204,9 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
   })
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const [lastSavedAt, setLastSavedAt] = useState<number>(doc.updatedAt)
-  const [versions, setVersions] = useState<Array<{ id: string; version: number; savedAt: number; label: string }>>([])
+  const [versions, setVersions] = useState<
+    Array<{ id: string; version: number; savedAt: number; label: string }>
+  >([])
   const [showVersions, setShowVersions] = useState(false)
   const savedJsonRef = useRef<string>(JSON.stringify(doc.content ?? null))
 
@@ -187,7 +251,10 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
   }, [content])
 
   useEffect(() => {
-    api.versions.list(doc.id).then((r) => setVersions(r)).catch(() => undefined)
+    api.versions
+      .list(doc.id)
+      .then((r) => setVersions(r))
+      .catch(() => undefined)
   }, [doc.id])
 
   const wordStats = useMemo(() => {
@@ -210,7 +277,10 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
       setSaveState('saved')
       setLastSavedAt(Date.now())
       await api.versions.create(doc.id, `Manual save ${new Date().toLocaleTimeString()}`, content)
-      api.versions.list(doc.id).then((r) => setVersions(r)).catch(() => undefined)
+      api.versions
+        .list(doc.id)
+        .then((r) => setVersions(r))
+        .catch(() => undefined)
       toast('Manual save complete.')
     } catch {
       setSaveState('error')
@@ -219,12 +289,19 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
   }, [doc, content, toast])
 
   if (!editor) {
-    return <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-bg"><Loader2 className="h-8 w-8 animate-spin text-accent" /></div>
+    return (
+      <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-bg">
+        <Loader2 className="h-8 w-8 animate-spin text-accent" />
+      </div>
+    )
   }
 
   const persistDesign = (next: PageDesignSettings) => {
     setDesign(next)
-    const meta: Partial<DocMeta> = { ...(doc.meta ?? {}), pageSettings: { ...next } as DocMeta['pageSettings'] }
+    const meta: Partial<DocMeta> = {
+      ...(doc.meta ?? {}),
+      pageSettings: { ...next } as DocMeta['pageSettings'],
+    }
     api.documents.update(doc.id, { meta }).catch(() => undefined)
   }
 
@@ -232,40 +309,73 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
     <div className="flex h-[calc(100vh-64px)] flex-col overflow-hidden bg-bg">
       {/* top bar */}
       <div className="flex items-center gap-3 border-b-2 border-border bg-surface px-4 py-2">
-        <Button variant="outline" size="sm" onClick={onBack}><ArrowLeft className="h-4 w-4" /> Back</Button>
+        <Button variant="outline" size="sm" onClick={onBack}>
+          <ArrowLeft className="h-4 w-4" /> Back
+        </Button>
         <input
           value={doc.title}
-          onChange={(e) => api.documents.update(doc.id, { title: e.target.value }).catch(() => undefined)}
+          onChange={(e) =>
+            api.documents.update(doc.id, { title: e.target.value }).catch(() => undefined)
+          }
           className="min-w-[160px] grow rounded-xl border-2 border-border bg-surface px-3 py-1.5 font-display text-lg font-bold text-text focus:border-accent focus:outline-none"
         />
-        <Badge variant={saveState === 'error' ? 'danger' : saveState === 'saving' ? 'amber' : 'accent'}>
-          {saveState === 'saving' ? <Loader2 className="mr-1 inline h-3 w-3 animate-spin" /> : saveState === 'error' ? <RotateCcw className="mr-1 inline h-3 w-3" /> : <Check className="mr-1 inline h-3 w-3" />}
-          {saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Save failed' : dirty ? 'Unsaved changes' : 'All changes saved'}
+        <Badge
+          variant={saveState === 'error' ? 'danger' : saveState === 'saving' ? 'amber' : 'accent'}
+        >
+          {saveState === 'saving' ? (
+            <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />
+          ) : saveState === 'error' ? (
+            <RotateCcw className="mr-1 inline h-3 w-3" />
+          ) : (
+            <Check className="mr-1 inline h-3 w-3" />
+          )}
+          {saveState === 'saving'
+            ? 'Saving…'
+            : saveState === 'error'
+              ? 'Save failed'
+              : dirty
+                ? 'Unsaved changes'
+                : 'All changes saved'}
         </Badge>
-        <span className="hidden text-xs font-semibold text-text-3 md:inline">Saved {new Date(lastSavedAt).toLocaleTimeString()}</span>
+        <span className="hidden text-xs font-semibold text-text-3 md:inline">
+          Saved {new Date(lastSavedAt).toLocaleTimeString()}
+        </span>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={save}><Save className="h-4 w-4" /> Save</Button>
-          <Button variant="dark" size="sm" onClick={() => setShowVersions((v) => !v)}><FileText className="h-4 w-4" /> Versions</Button>
-          <Button variant="green" size="sm" onClick={() => router.push(`/exports?doc=${doc.id}`)}>Export</Button>
+          <Button variant="outline" size="sm" onClick={save}>
+            <Save className="h-4 w-4" /> Save
+          </Button>
+          <Button variant="dark" size="sm" onClick={() => setShowVersions((v) => !v)}>
+            <FileText className="h-4 w-4" /> Versions
+          </Button>
+          <Button variant="green" size="sm" onClick={() => router.push(`/exports?doc=${doc.id}`)}>
+            Export
+          </Button>
         </div>
       </div>
 
       <div className="flex min-h-0 flex-1">
         {/* left: outline + pages */}
         <aside className="hidden w-64 shrink-0 overflow-y-auto border-r-2 border-border bg-surface p-4 lg:block">
-          <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-text-2">Outline</h3>
+          <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-text-2">
+            Outline
+          </h3>
           {headings.length === 0 ? (
             <p className="text-xs text-text-3">No headings yet. Use Heading 1–3 in the toolbar.</p>
           ) : (
             <ol className="space-y-1">
               {headings.map((h, i) => (
                 <li key={i} className="border-l-2 border-border pl-2 text-xs font-bold text-text-2">
-                  <span style={{ paddingLeft: 4 }}>{'  '.repeat(h.depth)}{h.text}</span>
+                  <span style={{ paddingLeft: 4 }}>
+                    {'  '.repeat(h.depth)}
+                    {h.text}
+                  </span>
                 </li>
               ))}
             </ol>
           )}
-          <h3 className="mt-6 mb-3 font-display text-sm font-bold uppercase tracking-wide text-text-2">Pages</h3>
+          <h3 className="mt-6 mb-3 font-display text-sm font-bold uppercase tracking-wide text-text-2">
+            Pages
+          </h3>
           <p className="text-xs font-semibold text-text-2">{wordStats.pages} page(s) estimated</p>
         </aside>
 
@@ -281,42 +391,112 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
 
         {/* right: design + page settings */}
         <aside className="hidden w-72 shrink-0 overflow-y-auto border-l-2 border-border bg-surface p-4 lg:block">
-          <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-text-2">Page design</h3>
-          <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-text-2">Page size</label>
-          <select value={design.pageSize} onChange={(e) => persistDesign({ ...design, pageSize: e.target.value as PageDesignSettings['pageSize'] })} className="mb-3 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text">
+          <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-text-2">
+            Page design
+          </h3>
+          <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-text-2">
+            Page size
+          </label>
+          <select
+            value={design.pageSize}
+            onChange={(e) =>
+              persistDesign({
+                ...design,
+                pageSize: e.target.value as PageDesignSettings['pageSize'],
+              })
+            }
+            className="mb-3 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+          >
             {Object.entries(PAGE_SIZE_MAP).map(([k, v]) => (
-              <option key={k} value={k}>{v.label}</option>
+              <option key={k} value={k}>
+                {v.label}
+              </option>
             ))}
             <option value="custom">Custom</option>
           </select>
-          <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-text-2">Orientation</label>
-          <select value={design.orientation} onChange={(e) => persistDesign({ ...design, orientation: e.target.value as PageDesignSettings['orientation'] })} className="mb-3 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text">
+          <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-text-2">
+            Orientation
+          </label>
+          <select
+            value={design.orientation}
+            onChange={(e) =>
+              persistDesign({
+                ...design,
+                orientation: e.target.value as PageDesignSettings['orientation'],
+              })
+            }
+            className="mb-3 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+          >
             <option value="portrait">Portrait</option>
             <option value="landscape">Landscape</option>
           </select>
           {design.pageSize === 'custom' && (
             <div className="mb-3 grid grid-cols-2 gap-2">
-              <label className="block text-xs font-bold uppercase tracking-wide text-text-2">Width (mm)</label>
-              <input type="number" value={design.widthMm ?? 210} onChange={(e) => persistDesign({ ...design, widthMm: Number(e.target.value) })} className="rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text" />
-              <label className="block text-xs font-bold uppercase tracking-wide text-text-2">Height (mm)</label>
-              <input type="number" value={design.heightMm ?? 297} onChange={(e) => persistDesign({ ...design, heightMm: Number(e.target.value) })} className="rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text" />
+              <label className="block text-xs font-bold uppercase tracking-wide text-text-2">
+                Width (mm)
+              </label>
+              <input
+                type="number"
+                value={design.widthMm ?? 210}
+                onChange={(e) => persistDesign({ ...design, widthMm: Number(e.target.value) })}
+                className="rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+              />
+              <label className="block text-xs font-bold uppercase tracking-wide text-text-2">
+                Height (mm)
+              </label>
+              <input
+                type="number"
+                value={design.heightMm ?? 297}
+                onChange={(e) => persistDesign({ ...design, heightMm: Number(e.target.value) })}
+                className="rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+              />
             </div>
           )}
           {(['top', 'right', 'bottom', 'left'] as const).map((k) => (
-            <label key={k} className="mb-2 block text-xs font-bold uppercase tracking-wide text-text-2">
+            <label
+              key={k}
+              className="mb-2 block text-xs font-bold uppercase tracking-wide text-text-2"
+            >
               Margin {k.charAt(0).toUpperCase() + k.slice(1)}
-              <input type="number" value={design.margins[k]} onChange={(e) => persistDesign({ ...design, margins: { ...design.margins, [k]: Number(e.target.value) } })} className="mt-1 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text" />
+              <input
+                type="number"
+                value={design.margins[k]}
+                onChange={(e) =>
+                  persistDesign({
+                    ...design,
+                    margins: { ...design.margins, [k]: Number(e.target.value) },
+                  })
+                }
+                className="mt-1 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+              />
             </label>
           ))}
-          <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-text-2">Columns</label>
-          <select value={design.columns} onChange={(e) => persistDesign({ ...design, columns: Number(e.target.value) })} className="mb-2 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text">
+          <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-text-2">
+            Columns
+          </label>
+          <select
+            value={design.columns}
+            onChange={(e) => persistDesign({ ...design, columns: Number(e.target.value) })}
+            className="mb-2 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+          >
             {[1, 2, 3].map((n) => (
-              <option key={n} value={n}>{n}</option>
+              <option key={n} value={n}>
+                {n}
+              </option>
             ))}
           </select>
-          <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-text-2">Background</label>
-          <input type="color" value={design.background} onChange={(e) => persistDesign({ ...design, background: e.target.value })} className="mb-2 h-10 w-full rounded-xl border-2 border-border" />
-          <Button variant="outline" size="sm" onClick={() => persistDesign(DEFAULT_PAGE_DESIGN)}>Reset page design</Button>
+          <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-text-2">
+            Background
+          </label>
+          <input
+            type="color"
+            value={design.background}
+            onChange={(e) => persistDesign({ ...design, background: e.target.value })}
+            className="mb-2 h-10 w-full rounded-xl border-2 border-border"
+          />
+          <Button variant="outline" size="sm" onClick={() => persistDesign(DEFAULT_PAGE_DESIGN)}>
+            Reset page design
+          </Button>
         </aside>
       </div>
 
@@ -326,7 +506,13 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
         <span>{wordStats.chars} characters</span>
         <span>{wordStats.pages} page(s)</span>
         <span className="ml-auto flex items-center gap-2">
-          {saveState === 'saved' ? <Check className="h-3.5 w-3.5 text-accent" /> : saveState === 'saving' ? <Clock className="h-3.5 w-3.5 text-amber-500" /> : <RotateCcw className="h-3.5 w-3.5 text-danger" />}
+          {saveState === 'saved' ? (
+            <Check className="h-3.5 w-3.5 text-accent" />
+          ) : saveState === 'saving' ? (
+            <Clock className="h-3.5 w-3.5 text-amber-500" />
+          ) : (
+            <RotateCcw className="h-3.5 w-3.5 text-danger" />
+          )}
           {saveState === 'saved' ? 'Saved' : saveState === 'saving' ? 'Saving…' : 'Error'}
         </span>
       </div>
@@ -336,7 +522,9 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
         <div className="absolute right-0 top-16 z-40 h-[60vh] w-80 overflow-y-auto rounded-l-2xl border-2 border-border bg-surface p-4 shadow-xl">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-display font-bold text-text">Version history</h3>
-            <Button variant="outline" size="sm" onClick={() => setShowVersions(false)}>Close</Button>
+            <Button variant="outline" size="sm" onClick={() => setShowVersions(false)}>
+              Close
+            </Button>
           </div>
           {versions.length === 0 ? (
             <p className="text-xs text-text-2">No versions yet — use manual save.</p>
@@ -344,19 +532,28 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
             <ul className="space-y-2">
               {versions.map((v) => (
                 <li key={v.id} className="rounded-xl border-2 border-border p-3">
-                  <p className="text-sm font-bold text-text">v{v.version} — {v.label}</p>
+                  <p className="text-sm font-bold text-text">
+                    v{v.version} — {v.label}
+                  </p>
                   <p className="text-xs text-text-2">{new Date(v.savedAt).toLocaleString()}</p>
-                  <Button variant="outline" size="sm" className="mt-2" onClick={async () => {
-                    try {
-                      await api.versions.restore(doc.id, v.id)
-                      toast('Version restored.')
-                      const updated = await api.documents.get(doc.id)
-                      setContent(updated.content as never)
-                      savedJsonRef.current = JSON.stringify(updated.content ?? null)
-                    } catch {
-                      toast('Restore failed.', 'error')
-                    }
-                  }}>Restore</Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-2"
+                    onClick={async () => {
+                      try {
+                        await api.versions.restore(doc.id, v.id)
+                        toast('Version restored.')
+                        const updated = await api.documents.get(doc.id)
+                        setContent(updated.content as never)
+                        savedJsonRef.current = JSON.stringify(updated.content ?? null)
+                      } catch {
+                        toast('Restore failed.', 'error')
+                      }
+                    }}
+                  >
+                    Restore
+                  </Button>
                 </li>
               ))}
             </ul>

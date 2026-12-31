@@ -10,7 +10,13 @@ interface EmptyStateProps {
   className?: string
 }
 
-export default function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
+export default function EmptyState({
+  icon,
+  title,
+  description,
+  action,
+  className,
+}: EmptyStateProps) {
   return (
     <div
       className={cn(
@@ -22,7 +28,9 @@ export default function EmptyState({ icon, title, description, action, className
         {icon ?? <PackageOpen className="h-7 w-7" />}
       </span>
       <h3 className="font-display text-xl font-semibold text-ink">{title}</h3>
-      {description && <p className="mt-2 max-w-md text-sm leading-relaxed text-text-2">{description}</p>}
+      {description && (
+        <p className="mt-2 max-w-md text-sm leading-relaxed text-text-2">{description}</p>
+      )}
       {action && <div className="mt-6">{action}</div>}
     </div>
   )

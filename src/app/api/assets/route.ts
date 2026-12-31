@@ -71,7 +71,18 @@ export async function POST(req: NextRequest) {
   const now = Date.now()
   await db.execute({
     sql: `INSERT INTO assets (id, name, kind, mime, size, path, data_url, used_by_json, created_at, tags_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    args: [id, safeName, kind, file.type, file.size, `assets/${kind}/${safeName}`, dataUrl, JSON.stringify([]), now, JSON.stringify([kind])],
+    args: [
+      id,
+      safeName,
+      kind,
+      file.type,
+      file.size,
+      `assets/${kind}/${safeName}`,
+      dataUrl,
+      JSON.stringify([]),
+      now,
+      JSON.stringify([kind]),
+    ],
   })
   const result = await db.execute({ sql: 'SELECT * FROM assets WHERE id = ?', args: [id] })
   const row = result.rows[0]
@@ -89,4 +100,3 @@ export async function POST(req: NextRequest) {
   }
   return NextResponse.json({ asset })
 }
-

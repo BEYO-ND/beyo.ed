@@ -48,7 +48,9 @@ export const api = {
       if (params.search) q.set('search', params.search)
       if (params.favorites) q.set('favorites', '1')
       const qs = q.toString()
-      const res = await request<{ documents: Document[] } | Document[]>(`/api/documents${qs ? `?${qs}` : ''}`)
+      const res = await request<{ documents: Document[] } | Document[]>(
+        `/api/documents${qs ? `?${qs}` : ''}`
+      )
       return Array.isArray(res) ? res : (res.documents ?? [])
     },
     get: async (id: string) => {
@@ -56,24 +58,38 @@ export const api = {
       return (res as { document?: Document }).document ?? (res as Document)
     },
     create: async (input: Partial<Document> & { type: DocType; title: string }) => {
-      const res = await request<{ document: Document } | Document>('/api/documents', { method: 'POST', body: JSON.stringify(input) })
+      const res = await request<{ document: Document } | Document>('/api/documents', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
       return (res as { document?: Document }).document ?? (res as Document)
     },
     update: async (id: string, patch: Partial<Document>) => {
-      const res = await request<{ document: Document } | Document>(`/api/documents/${id}`, { method: 'PATCH', body: JSON.stringify(patch) })
+      const res = await request<{ document: Document } | Document>(`/api/documents/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      })
       return (res as { document?: Document }).document ?? (res as Document)
     },
     remove: (id: string) => request<{ ok: boolean }>(`/api/documents/${id}`, { method: 'DELETE' }),
   },
   versions: {
     list: async (id: string) => {
-      const res = await request<{ versions: Array<{ id: string; version: number; savedAt: number; label: string }> } | Array<{ id: string; version: number; savedAt: number; label: string }>>(`/api/documents/${id}/versions`)
+      const res = await request<
+        | { versions: Array<{ id: string; version: number; savedAt: number; label: string }> }
+        | Array<{ id: string; version: number; savedAt: number; label: string }>
+      >(`/api/documents/${id}/versions`)
       return Array.isArray(res) ? res : (res.versions ?? [])
     },
     create: (id: string, label: string, content: unknown) =>
-      request<{ version: number }>(`/api/documents/${id}/versions`, { method: 'POST', body: JSON.stringify({ label, content }) }),
+      request<{ version: number }>(`/api/documents/${id}/versions`, {
+        method: 'POST',
+        body: JSON.stringify({ label, content }),
+      }),
     restore: (id: string, versionId: string) =>
-      request<{ restored: boolean }>(`/api/documents/${id}/versions/${versionId}/restore`, { method: 'POST' }),
+      request<{ restored: boolean }>(`/api/documents/${id}/versions/${versionId}/restore`, {
+        method: 'POST',
+      }),
   },
   templates: {
     list: (params: { category?: string; docType?: string } = {}) => {
@@ -83,7 +99,8 @@ export const api = {
       const qs = q.toString()
       return request<Template[]>(`/api/templates${qs ? `?${qs}` : ''}`)
     },
-    create: (input: Partial<Template>) => request<Template>('/api/templates', { method: 'POST', body: JSON.stringify(input) }),
+    create: (input: Partial<Template>) =>
+      request<Template>('/api/templates', { method: 'POST', body: JSON.stringify(input) }),
     update: (id: string, patch: Partial<Template>) =>
       request<Template>(`/api/templates/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
     remove: (id: string) => request<{ ok: boolean }>(`/api/templates/${id}`, { method: 'DELETE' }),
@@ -103,18 +120,27 @@ export const api = {
     remove: (id: string) => request<{ ok: boolean }>(`/api/references/${id}`, { method: 'DELETE' }),
   },
   citations: {
-    list: (docId?: string) => request<Citation[]>(`/api/citations${docId ? `?docId=${docId}` : ''}`),
+    list: (docId?: string) =>
+      request<Citation[]>(`/api/citations${docId ? `?docId=${docId}` : ''}`),
     create: (input: { referenceId: string; docId?: string; quote?: string; page?: number }) =>
       request<Citation>('/api/citations', { method: 'POST', body: JSON.stringify(input) }),
     remove: (id: string) => request<{ ok: boolean }>(`/api/citations/${id}`, { method: 'DELETE' }),
   },
   questionSets: {
     list: () => request<QuestionSet[]>('/api/questionsets'),
-    create: (input: { name: string; docType: DocType | 'question-paper'; questions?: Question[] }) =>
+    create: (input: {
+      name: string
+      docType: DocType | 'question-paper'
+      questions?: Question[]
+    }) =>
       request<QuestionSet>('/api/questionsets', { method: 'POST', body: JSON.stringify(input) }),
     update: (id: string, patch: Partial<QuestionSet>) =>
-      request<QuestionSet>(`/api/questionsets/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
-    remove: (id: string) => request<{ ok: boolean }>(`/api/questionsets/${id}`, { method: 'DELETE' }),
+      request<QuestionSet>(`/api/questionsets/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      }),
+    remove: (id: string) =>
+      request<{ ok: boolean }>(`/api/questionsets/${id}`, { method: 'DELETE' }),
   },
   assets: {
     list: (params: { kind?: string; search?: string } = {}) => {
@@ -136,21 +162,37 @@ export const api = {
     remove: (id: string) => request<{ ok: boolean }>(`/api/assets/${id}`, { method: 'DELETE' }),
   },
   exports: {
-    list: (docId?: string) => request<ExportRecord[]>(`/api/exports${docId ? `?docId=${docId}` : ''}`),
-    create: (input: { docId?: string; docTitle: string; format: ExportRecord['format']; fileName: string }) =>
-      request<ExportRecord>('/api/exports', { method: 'POST', body: JSON.stringify(input) }),
+    list: (docId?: string) =>
+      request<ExportRecord[]>(`/api/exports${docId ? `?docId=${docId}` : ''}`),
+    create: (input: {
+      docId?: string
+      docTitle: string
+      format: ExportRecord['format']
+      fileName: string
+    }) => request<ExportRecord>('/api/exports', { method: 'POST', body: JSON.stringify(input) }),
     remove: (id: string) => request<{ ok: boolean }>(`/api/exports/${id}`, { method: 'DELETE' }),
   },
   publications: {
     list: () => request<Publication[]>('/api/publications'),
-    create: (input: { docId: string; title: string; venue: string; status?: Publication['status']; doi?: string; version?: string }) =>
+    create: (input: {
+      docId: string
+      title: string
+      venue: string
+      status?: Publication['status']
+      doi?: string
+      version?: string
+    }) =>
       request<Publication>('/api/publications', { method: 'POST', body: JSON.stringify(input) }),
     update: (id: string, patch: Partial<Publication>) =>
-      request<Publication>(`/api/publications/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+      request<Publication>(`/api/publications/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      }),
   },
   settings: {
     get: () => request<AppSettings>('/api/settings'),
-    update: (patch: Partial<AppSettings>) => request<AppSettings>('/api/settings', { method: 'PUT', body: JSON.stringify(patch) }),
+    update: (patch: Partial<AppSettings>) =>
+      request<AppSettings>('/api/settings', { method: 'PUT', body: JSON.stringify(patch) }),
   },
 }
 

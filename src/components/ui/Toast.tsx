@@ -57,11 +57,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               className="pointer-events-auto flex items-start gap-3 rounded-xl border-2 border-border bg-surface p-3.5 shadow-lg"
             >
-              {t.variant === 'success' && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" />}
-              {t.variant === 'error' && <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" />}
+              {t.variant === 'success' && (
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+              )}
+              {t.variant === 'error' && (
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
+              )}
               {t.variant === 'info' && <Info className="mt-0.5 h-5 w-5 shrink-0 text-info" />}
               <p className="flex-1 text-sm font-medium text-text">{t.message}</p>
-              <button type="button" onClick={() => dismiss(t.id)} className="text-text-3 hover:text-text">
+              <button
+                type="button"
+                onClick={() => dismiss(t.id)}
+                className="text-text-3 hover:text-text"
+              >
                 ×
               </button>
             </motion.div>

@@ -115,11 +115,16 @@ export default function PolygonsPage() {
 
   const getPolygonComponent = (sides: number) => {
     switch (sides) {
-      case 3: return <Triangle size={150} color="#00A859" />
-      case 4: return <Square size={150} color="#E4002B" />
-      case 5: return <Pentagon size={150} color="#000000" />
-      case 6: return <Hexagon size={150} color="#00A859" />
-      default: return renderPolygon(sides)
+      case 3:
+        return <Triangle size={150} color="#00A859" />
+      case 4:
+        return <Square size={150} color="#E4002B" />
+      case 5:
+        return <Pentagon size={150} color="#000000" />
+      case 6:
+        return <Hexagon size={150} color="#00A859" />
+      default:
+        return renderPolygon(sides)
     }
   }
 
@@ -138,12 +143,8 @@ export default function PolygonsPage() {
           animate={{ y: 0, opacity: 1 }}
           className="text-center mb-12"
         >
-          <h1 className="text-5xl font-display font-bold mb-4 text-black">
-            Regular Polygons
-          </h1>
-          <p className="text-2xl text-gray-800">
-            සවිධි බහුඅස්ර | Explore Patterns
-          </p>
+          <h1 className="text-5xl font-display font-bold mb-4 text-black">Regular Polygons</h1>
+          <p className="text-2xl text-gray-800">සවිධි බහුඅස්ර | Explore Patterns</p>
         </motion.div>
 
         <div className="grid lg:grid-cols-2 gap-8">
@@ -158,17 +159,17 @@ export default function PolygonsPage() {
               <div className="relative bg-gray-100 border-2 border-black rounded-xl p-8 mb-6 flex items-center justify-center min-h-[350px] overflow-hidden">
                 <GeneratedArt className="absolute inset-0 w-full h-full" />
                 <div className="relative z-10">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={sides}
-                    initial={{ scale: 0, rotate: -180 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    exit={{ scale: 0, rotate: 180 }}
-                    transition={{ type: 'spring', duration: 0.6 }}
-                  >
-                    {getPolygonComponent(sides)}
-                  </motion.div>
-                </AnimatePresence>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={sides}
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      exit={{ scale: 0, rotate: 180 }}
+                      transition={{ type: 'spring', duration: 0.6 }}
+                    >
+                      {getPolygonComponent(sides)}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               </div>
 
@@ -177,13 +178,9 @@ export default function PolygonsPage() {
                   <Badge variant="green" className="text-lg px-4 py-2">
                     {sides} sides
                   </Badge>
-                  <div className="text-gray-800">
-                    {polygonNames[sides]?.name}
-                  </div>
+                  <div className="text-gray-800">{polygonNames[sides]?.name}</div>
                 </div>
-                <div className="text-sm text-gray-600">
-                  {polygonNames[sides]?.sinhalaName}
-                </div>
+                <div className="text-sm text-gray-600">{polygonNames[sides]?.sinhalaName}</div>
               </div>
 
               <div className="grid grid-cols-2 gap-4 mb-6">
@@ -286,8 +283,8 @@ export default function PolygonsPage() {
                     (approximately 6.2832), which is the circumference of a circle!
                   </p>
                   <p className="text-gray-600 text-sm">
-                    පාද ගණන වැඩි වන විට, පරිමිතිය/අරය අනුපාතය 2π (ආසන්න වශයෙන් 6.2832) වෙත ළඟා වේ,
-                    එය වෘත්තයක පරිධියයි!
+                    පාද ගණන වැඩි වන විට, පරිමිතිය/අරය අනුපාතය 2π (ආසන්න වශයෙන් 6.2832) වෙත ළඟා වේ, එය වෘත්තයක
+                    පරිධියයි!
                   </p>
                 </motion.div>
               )}

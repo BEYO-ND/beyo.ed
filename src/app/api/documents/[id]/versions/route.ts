@@ -27,13 +27,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const body = await req.json().catch(() => ({}))
   const db = getDb()
   const doc = await db.execute({ sql: 'SELECT id FROM documents WHERE id = ?', args: [id] })
-  if (doc.rows.length === 0) return NextResponse.json({ error: 'Document not found' }, { status: 404 })
+  if (doc.rows.length === 0)
+    return NextResponse.json({ error: 'Document not found' }, { status: 404 })
 
   const content = body.content ?? {}
-  const version = (await db.execute({
-    sql: 'SELECT COALESCE(MAX(version), 0) AS m FROM document_versions WHERE doc_id = ?',
-    args: [id],
-  })).rows[0]
+  const version = (
+    await db.execute({
+      sql: 'SELECT COALESCE(MAX(version), 0) AS m FROM document_versions WHERE doc_id = ?',
+      args: [id],
+    })
+  ).rows[0]
   const nextVersion = Number(version?.m ?? 0) + 1
   const versionId = uid()
 
@@ -41,7 +44,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     sql: `INSERT INTO document_versions (id, doc_id, version, saved_at, label, content_json, author)
          VALUES (?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(doc_id, version) DO UPDATE SET saved_at = excluded.saved_at, label = excluded.label, content_json = excluded.content_json, author = excluded.author`,
-    args: [versionId, id, nextVersion, Date.now(), String(body.label ?? `Version ${nextVersion}`), JSON.stringify(content), 'local'],
+    args: [
+      versionId,
+      id,
+      nextVersion,
+      Date.now(),
+      String(body.label ?? `Version ${nextVersion}`),
+      JSON.stringify(content),
+      'local',
+    ],
   })
 
   const now = Date.now()

@@ -10,7 +10,21 @@ import type { CoverTheme } from '@/lib/types'
 
 /* ─────────────────────────── helpers ─────────────────────────── */
 
-function Conifer({ x, y, h, base, tip, edge }: { x: number; y: number; h: number; base: string; tip: string; edge: string }) {
+function Conifer({
+  x,
+  y,
+  h,
+  base,
+  tip,
+  edge,
+}: {
+  x: number
+  y: number
+  h: number
+  base: string
+  tip: string
+  edge: string
+}) {
   const w = h * 0.52
   const tiers = [
     { yTop: y, wTop: w * 0.35 },
@@ -43,14 +57,35 @@ function Cloud({ x, y, s, o }: { x: number; y: number; s: number; o: number }) {
 function Bird({ x, y, s, c }: { x: number; y: number; s: number; c: string }) {
   return (
     <g fill={c}>
-      <path d={`M ${x - s} ${y} Q ${x - s * 0.3} ${y - s * 0.55} ${x} ${y} Q ${x + s * 0.3} ${y - s * 0.55} ${x + s} ${y} Q ${x} ${y + s * 0.2} ${x - s} ${y} Z`} />
+      <path
+        d={`M ${x - s} ${y} Q ${x - s * 0.3} ${y - s * 0.55} ${x} ${y} Q ${x + s * 0.3} ${y - s * 0.55} ${x + s} ${y} Q ${x} ${y + s * 0.2} ${x - s} ${y} Z`}
+      />
       <circle cx={x} cy={y - s * 0.12} r={s * 0.22} />
-      <rect x={x + s * 0.9} y={y - s * 0.06} width={s * 0.55} height={s * 0.14} rx={s * 0.07} fill="#f6a623" />
+      <rect
+        x={x + s * 0.9}
+        y={y - s * 0.06}
+        width={s * 0.55}
+        height={s * 0.14}
+        rx={s * 0.07}
+        fill="#f6a623"
+      />
     </g>
   )
 }
 
-function Butterfly({ x, y, s, c1, c2 }: { x: number; y: number; s: number; c1: string; c2: string }) {
+function Butterfly({
+  x,
+  y,
+  s,
+  c1,
+  c2,
+}: {
+  x: number
+  y: number
+  s: number
+  c1: string
+  c2: string
+}) {
   return (
     <g>
       <ellipse cx={x} cy={y} rx={s * 0.12} ry={s * 0.5} fill="#3b2b20" />
@@ -62,24 +97,58 @@ function Butterfly({ x, y, s, c1, c2 }: { x: number; y: number; s: number; c1: s
   )
 }
 
-function Flower({ x, y, s, petals, center }: { x: number; y: number; s: number; petals: string; center: string }) {
+function Flower({
+  x,
+  y,
+  s,
+  petals,
+  center,
+}: {
+  x: number
+  y: number
+  s: number
+  petals: string
+  center: string
+}) {
   return (
     <g>
       {[0, 45, 90, 135].map((r) => (
-        <ellipse key={r} cx={x} cy={y - s * 0.6} rx={s * 0.2} ry={s * 0.55} fill={petals} transform={`rotate(${r} ${x} ${y})`} />
+        <ellipse
+          key={r}
+          cx={x}
+          cy={y - s * 0.6}
+          rx={s * 0.2}
+          ry={s * 0.55}
+          fill={petals}
+          transform={`rotate(${r} ${x} ${y})`}
+        />
       ))}
       <circle cx={x} cy={y} r={s * 0.3} fill={center} />
     </g>
   )
 }
 
-function Deer({ x, y, s, c, darker }: { x: number; y: number; s: number; c: string; darker: string }) {
+function Deer({
+  x,
+  y,
+  s,
+  c,
+  darker,
+}: {
+  x: number
+  y: number
+  s: number
+  c: string
+  darker: string
+}) {
   return (
     <g fill={c}>
       {/* body */}
       <ellipse cx={x} cy={y} rx={s * 0.62} ry={s * 0.34} />
       {/* neck + head */}
-      <path d={`M ${x + s * 0.4} ${y - s * 0.1} L ${x + s * 0.62} ${y - s * 0.68} L ${x + s * 0.82} ${y - s * 0.62} L ${x + s * 0.66} ${y + s * 0.05} Z`} />
+      <path
+        d={`M ${x + s * 0.4} ${y - s * 0.1} L ${x + s * 0.62} ${y - s * 0.68} L ${x + s * 0.82} ${y - s * 0.62} L ${x + s * 0.66} ${y + s * 0.05} Z`}
+      />
       <ellipse cx={x + s * 0.82} cy={y - s * 0.6} rx={s * 0.22} ry={s * 0.13} />
       <circle cx={x + s * 0.92} cy={y - s * 0.64} r={s * 0.025} fill="#222" />
       {/* antlers */}
@@ -91,10 +160,38 @@ function Deer({ x, y, s, c, darker }: { x: number; y: number; s: number; c: stri
         strokeLinecap="round"
       />
       {/* legs */}
-      <rect x={x - s * 0.5} y={y + s * 0.28} width={s * 0.09} height={s * 0.5} rx={s * 0.04} fill={darker} />
-      <rect x={x - s * 0.26} y={y + s * 0.28} width={s * 0.09} height={s * 0.52} rx={s * 0.04} fill={darker} />
-      <rect x={x + s * 0.28} y={y + s * 0.28} width={s * 0.09} height={s * 0.52} rx={s * 0.04} fill={darker} />
-      <rect x={x + s * 0.46} y={y + s * 0.28} width={s * 0.09} height={s * 0.5} rx={s * 0.04} fill={darker} />
+      <rect
+        x={x - s * 0.5}
+        y={y + s * 0.28}
+        width={s * 0.09}
+        height={s * 0.5}
+        rx={s * 0.04}
+        fill={darker}
+      />
+      <rect
+        x={x - s * 0.26}
+        y={y + s * 0.28}
+        width={s * 0.09}
+        height={s * 0.52}
+        rx={s * 0.04}
+        fill={darker}
+      />
+      <rect
+        x={x + s * 0.28}
+        y={y + s * 0.28}
+        width={s * 0.09}
+        height={s * 0.52}
+        rx={s * 0.04}
+        fill={darker}
+      />
+      <rect
+        x={x + s * 0.46}
+        y={y + s * 0.28}
+        width={s * 0.09}
+        height={s * 0.5}
+        rx={s * 0.04}
+        fill={darker}
+      />
       {/* tail */}
       <ellipse cx={x - s * 0.6} cy={y - s * 0.2} rx={s * 0.08} ry={s * 0.14} fill="#ffffff" />
       {/* spots */}
@@ -118,7 +215,14 @@ function Fox({ x, y, s, c, dark }: { x: number; y: number; s: number; c: string;
       {/* body */}
       <ellipse cx={x + s * 0.1} cy={y - s * 0.12} rx={s * 0.5} ry={s * 0.24} fill={c} />
       {/* hind/front legs */}
-      <rect x={x + s * 0.5} y={y - s * 0.02} width={s * 0.09} height={s * 0.36} rx={s * 0.04} fill={dark} />
+      <rect
+        x={x + s * 0.5}
+        y={y - s * 0.02}
+        width={s * 0.09}
+        height={s * 0.36}
+        rx={s * 0.04}
+        fill={dark}
+      />
       <rect x={x - s * 0.05} y={y} width={s * 0.08} height={s * 0.34} rx={s * 0.04} fill={dark} />
       <rect x={x - s * 0.28} y={y} width={s * 0.08} height={s * 0.34} rx={s * 0.04} fill={dark} />
       {/* neck + head with pointed snout */}
@@ -127,13 +231,29 @@ function Fox({ x, y, s, c, dark }: { x: number; y: number; s: number; c: string;
         fill={c}
       />
       {/* ears */}
-      <path d={`M ${x + s * 0.56} ${y - s * 0.44} L ${x + s * 0.52} ${y - s * 0.66} L ${x + s * 0.66} ${y - s * 0.5} Z`} fill={c} />
-      <path d={`M ${x + s * 0.68} ${y - s * 0.46} L ${x + s * 0.7} ${y - s * 0.68} L ${x + s * 0.8} ${y - s * 0.5} Z`} fill={c} />
+      <path
+        d={`M ${x + s * 0.56} ${y - s * 0.44} L ${x + s * 0.52} ${y - s * 0.66} L ${x + s * 0.66} ${y - s * 0.5} Z`}
+        fill={c}
+      />
+      <path
+        d={`M ${x + s * 0.68} ${y - s * 0.46} L ${x + s * 0.7} ${y - s * 0.68} L ${x + s * 0.8} ${y - s * 0.5} Z`}
+        fill={c}
+      />
       {/* white muzzle tip + cheek */}
-      <path d={`M ${x + s * 0.9} ${y - s * 0.22} Q ${x + s * 1.02} ${y - s * 0.14} ${x + s * 1.05} ${y - s * 0.16} Q ${x + s * 0.96} ${y - s * 0.06} ${x + s * 0.86} ${y - s * 0.12} Z`} fill="#fff" />
+      <path
+        d={`M ${x + s * 0.9} ${y - s * 0.22} Q ${x + s * 1.02} ${y - s * 0.14} ${x + s * 1.05} ${y - s * 0.16} Q ${x + s * 0.96} ${y - s * 0.06} ${x + s * 0.86} ${y - s * 0.12} Z`}
+        fill="#fff"
+      />
       <circle cx={x + s * 0.74} cy={y - s * 0.32} r={s * 0.025} fill="#222" />
       {/* chest */}
-      <ellipse cx={x + s * 0.48} cy={y - s * 0.06} rx={s * 0.12} ry={s * 0.14} fill="#fff" opacity={0.85} />
+      <ellipse
+        cx={x + s * 0.48}
+        cy={y - s * 0.06}
+        rx={s * 0.12}
+        ry={s * 0.14}
+        fill="#fff"
+        opacity={0.85}
+      />
     </g>
   )
 }
@@ -142,10 +262,23 @@ function Heron({ x, y, s }: { x: number; y: number; s: number }) {
   return (
     <g fill="#8fa8c8">
       <ellipse cx={x} cy={y} rx={s * 0.22} ry={s * 0.4} />
-      <path d={`M ${x} ${y - s * 0.3} L ${x + s * 0.3} ${y - s * 0.72} L ${x + s * 0.4} ${y - s * 0.6} L ${x + s * 0.06} ${y - s * 0.1} Z`} />
-      <path d={`M ${x + s * 0.36} ${y - s * 0.68} L ${x + s * 0.78} ${y - s * 0.6} L ${x + s * 0.36} ${y - s * 0.55} Z`} fill="#f6a623" />
-      <path d={`M ${x - s * 0.1} ${y - s * 0.3} Q ${x - s * 0.55} ${y - s * 0.1} ${x - s * 0.15} ${y + s * 0.15} Z`} fill="#a7bdd9" />
-      <path d={`M ${x + s * 0.05} ${y + s * 0.35} L ${x + s * 0.08} ${y + s * 0.75}`} stroke="#f6a623" strokeWidth={s * 0.045} fill="none" />
+      <path
+        d={`M ${x} ${y - s * 0.3} L ${x + s * 0.3} ${y - s * 0.72} L ${x + s * 0.4} ${y - s * 0.6} L ${x + s * 0.06} ${y - s * 0.1} Z`}
+      />
+      <path
+        d={`M ${x + s * 0.36} ${y - s * 0.68} L ${x + s * 0.78} ${y - s * 0.6} L ${x + s * 0.36} ${y - s * 0.55} Z`}
+        fill="#f6a623"
+      />
+      <path
+        d={`M ${x - s * 0.1} ${y - s * 0.3} Q ${x - s * 0.55} ${y - s * 0.1} ${x - s * 0.15} ${y + s * 0.15} Z`}
+        fill="#a7bdd9"
+      />
+      <path
+        d={`M ${x + s * 0.05} ${y + s * 0.35} L ${x + s * 0.08} ${y + s * 0.75}`}
+        stroke="#f6a623"
+        strokeWidth={s * 0.045}
+        fill="none"
+      />
     </g>
   )
 }
@@ -170,8 +303,12 @@ function NatureScene() {
   ]
   // painterly overhanging foliage, top corners
   const clumps: [number, number, number, string][] = [
-    [400, 20, 78, '#1e6640'], [352, 40, 62, '#2c7449'], [384, 70, 56, '#3d9c63'],
-    [310, 16, 52, '#2c7449'], [44, 16, 64, '#245e3c'], [8, 46, 56, '#2f7a4e'],
+    [400, 20, 78, '#1e6640'],
+    [352, 40, 62, '#2c7449'],
+    [384, 70, 56, '#3d9c63'],
+    [310, 16, 52, '#2c7449'],
+    [44, 16, 64, '#245e3c'],
+    [8, 46, 56, '#2f7a4e'],
     [30, 74, 48, '#3d9c63'],
   ]
   return (
@@ -186,8 +323,15 @@ function NatureScene() {
       <Cloud x={348} y={150} s={140} o={0.85} />
 
       {/* far blue mountains */}
-      <path d="M0 262 L64 160 L112 236 L182 118 L262 252 L320 178 L420 254 L420 330 L0 330 Z" fill="#8fbcc0" />
-      <path d="M64 160 L92 196 L78 206 Z M182 118 L212 160 L198 170 Z M320 178 L348 212 L334 222 Z" fill="#ffffff" opacity="0.85" />
+      <path
+        d="M0 262 L64 160 L112 236 L182 118 L262 252 L320 178 L420 254 L420 330 L0 330 Z"
+        fill="#8fbcc0"
+      />
+      <path
+        d="M64 160 L92 196 L78 206 Z M182 118 L212 160 L198 170 Z M320 178 L348 212 L334 222 Z"
+        fill="#ffffff"
+        opacity="0.85"
+      />
 
       {/* pine treeline on the slopes */}
       <g>
@@ -305,22 +449,40 @@ function OceanScene() {
       <path d="M0 280 Q 140 260 260 276 Q 350 286 420 278 L420 380 L0 380 Z" fill="#1f86a6" />
       {/* island + palms */}
       <ellipse cx={310} cy={382} rx={70} ry={20} fill="#e8d08b" />
-      <rect x={330} y={318} width={7} height={64} rx={3} fill="#8a5a2b" transform="rotate(4 333 350)" />
+      <rect
+        x={330}
+        y={318}
+        width={7}
+        height={64}
+        rx={3}
+        fill="#8a5a2b"
+        transform="rotate(4 333 350)"
+      />
       <path d="M333 320 Q 300 300 272 306 Q 300 316 312 336 Z" fill="#2f7a4e" />
       <path d="M333 320 Q 366 300 394 306 Q 366 316 354 336 Z" fill="#2f7a4e" />
       <path d="M333 320 Q 334 284 318 272 Q 344 286 338 322 Z" fill="#3d9c63" />
       <circle cx={340} cy={268} r={7} fill="#e4002b" />
       {/* sea to shore */}
-      <path d="M0 380 Q 120 358 210 372 Q 330 388 420 372 L420 470 L0 470 Z" fill="url(#ocean-water)" />
+      <path
+        d="M0 380 Q 120 358 210 372 Q 330 388 420 372 L420 470 L0 470 Z"
+        fill="url(#ocean-water)"
+      />
       <g stroke="#dff6ff" strokeWidth="2.4" strokeLinecap="round" opacity="0.9">
         <path d="M60 400 h40 M300 396 h44 M110 424 h50 M240 420 h40 M90 448 h44 M320 444 h40" />
       </g>
       {/* beach */}
-      <path d="M0 600 L0 452 Q 100 432 180 452 Q 260 472 420 458 L420 600 Z" fill="url(#ocean-sand)" />
+      <path
+        d="M0 600 L0 452 Q 100 432 180 452 Q 260 472 420 458 L420 600 Z"
+        fill="url(#ocean-sand)"
+      />
       <circle cx={360} cy={530} r={12} fill="#fff" opacity={0.7} />
       <circle cx={352} cy={528} r={12} fill="#f0b45c" />
       {/* starfish */}
-      <path d="M110 540 l6 -16 6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 Z" fill="#ff6b6b" transform="translate(-6 -14)" />
+      <path
+        d="M110 540 l6 -16 6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 Z"
+        fill="#ff6b6b"
+        transform="translate(-6 -14)"
+      />
       {/* dolphin */}
       <path d="M250 340 Q 274 320 300 334 Q 276 336 258 350 Q 268 336 250 340 Z" fill="#5a7fa5" />
       <path d="M262 352 Q 288 348 306 360 Q 282 360 264 362 Z" fill="#7ba3c4" />
@@ -342,7 +504,13 @@ function OceanScene() {
       <Bird x={252} y={78} s={7} c="#e8d08b" />
       {/* coral bottom right */}
       <g fill="#f48fb1">
-        <path d="M400 560 q -4 -26 8 -40 M400 560 q 12 -22 22 -28 M400 560 q -16 -18 -26 -20" stroke="#f48fb1" strokeWidth="7" fill="none" strokeLinecap="round" />
+        <path
+          d="M400 560 q -4 -26 8 -40 M400 560 q 12 -22 22 -28 M400 560 q -16 -18 -26 -20"
+          stroke="#f48fb1"
+          strokeWidth="7"
+          fill="none"
+          strokeLinecap="round"
+        />
       </g>
     </g>
   )
@@ -359,13 +527,24 @@ function SunsetScene() {
       <Cloud x={80} y={90} s={120} o={0.35} />
       <Cloud x={330} y={140} s={110} o={0.45} />
       {/* hills */}
-      <path d="M0 260 Q 100 190 220 254 Q 330 300 420 236 L420 400 L0 400 Z" fill="#b8623a" opacity="0.8" />
-      <path d="M0 306 Q 120 240 240 300 Q 340 342 420 306 L420 440 L0 440 Z" fill="#a3532e" opacity="0.85" />
+      <path
+        d="M0 260 Q 100 190 220 254 Q 330 300 420 236 L420 400 L0 400 Z"
+        fill="#b8623a"
+        opacity="0.8"
+      />
+      <path
+        d="M0 306 Q 120 240 240 300 Q 340 342 420 306 L420 440 L0 440 Z"
+        fill="#a3532e"
+        opacity="0.85"
+      />
       {/* meadow */}
       <path d="M0 400 Q 140 360 260 380 Q 350 394 420 386 L420 520 L0 520 Z" fill="#5a9440" />
       <path d="M0 480 Q 130 448 250 462 Q 350 474 420 470 L420 560 L0 560 Z" fill="#6aa64c" />
       {/* wheat field front */}
-      <path d="M0 600 L0 520 Q 110 496 220 512 Q 330 526 420 516 L420 600 Z" fill="url(#sunset-wheat)" />
+      <path
+        d="M0 600 L0 520 Q 110 496 220 512 Q 330 526 420 516 L420 600 Z"
+        fill="url(#sunset-wheat)"
+      />
       {/* big tree right */}
       <rect x={330} y={330} width={16} height={90} rx={6} fill="#6b4423" />
       <ellipse cx={338} cy={318} rx={66} ry={46} fill="#2f7a4e" />
@@ -410,22 +589,37 @@ function NightScene() {
       {Array.from({ length: 46 }).map((_, i) => (
         <circle
           key={i}
-          cx={(i * 83) % 410 + 6}
-          cy={(i * 61) % 300 + 10}
+          cx={((i * 83) % 410) + 6}
+          cy={((i * 61) % 300) + 10}
           r={(i % 3) * 0.7 + 0.9}
           fill="#fff"
           opacity={0.5 + (i % 5) * 0.1}
         />
       ))}
       {/* mountains */}
-      <path d="M0 300 L90 180 L170 280 L250 160 L340 280 L420 200 L420 420 L0 420 Z" fill="#1c2a4a" />
-      <path d="M90 180 L128 226 L112 238 Z M250 160 L292 212 L276 224 Z" fill="#dfe8ff" opacity="0.9" />
+      <path
+        d="M0 300 L90 180 L170 280 L250 160 L340 280 L420 200 L420 420 L0 420 Z"
+        fill="#1c2a4a"
+      />
+      <path
+        d="M90 180 L128 226 L112 238 Z M250 160 L292 212 L276 224 Z"
+        fill="#dfe8ff"
+        opacity="0.9"
+      />
       {/* rolling hills */}
       <path d="M0 400 Q 120 350 240 380 Q 340 402 420 372 L420 520 L0 520 Z" fill="#24365c" />
       {/* forest silhouettes */}
       <g>
         {Array.from({ length: 11 }).map((_, i) => (
-          <Conifer key={i} x={i * 38 - 6} y={400 - (i % 3) * 8} h={58 + (i % 3) * 8} base="#152238" tip="#1e2f4d" edge="#101a2e" />
+          <Conifer
+            key={i}
+            x={i * 38 - 6}
+            y={400 - (i % 3) * 8}
+            h={58 + (i % 3) * 8}
+            base="#152238"
+            tip="#1e2f4d"
+            edge="#101a2e"
+          />
         ))}
       </g>
       {/* lamp post */}
@@ -439,7 +633,13 @@ function NightScene() {
           <path d="M264 432 h66 M264 448 h72 M264 464 h60 M264 480 h70" />
         </g>
         <rect x={264} y={500} width={44} height={16} rx={4} fill="#E4002B" opacity={0.85} />
-        <path d="M320 508 l8 8 14 -18" stroke="#00A859" strokeWidth={5} fill="none" strokeLinecap="round" />
+        <path
+          d="M320 508 l8 8 14 -18"
+          stroke="#00A859"
+          strokeWidth={5}
+          fill="none"
+          strokeLinecap="round"
+        />
       </g>
       {/* pencil */}
       <g transform="rotate(24 360 540)">
@@ -448,9 +648,18 @@ function NightScene() {
         <rect x={348} y={516} width={14} height={10} rx={2} fill="#E4002B" />
       </g>
       {/* grass */}
-      <path d="M0 600 L0 542 Q 90 528 170 546 Q 260 566 340 552 Q 380 548 420 556 L420 600 Z" fill="#101a2e" />
+      <path
+        d="M0 600 L0 542 Q 90 528 170 546 Q 260 566 340 552 Q 380 548 420 556 L420 600 Z"
+        fill="#101a2e"
+      />
       {/* shooting star */}
-      <path d="M330 60 L378 22" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" opacity={0.9} />
+      <path
+        d="M330 60 L378 22"
+        stroke="#fff"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        opacity={0.9}
+      />
       <circle cx={378} cy={22} r={3} fill="#fff" />
     </g>
   )

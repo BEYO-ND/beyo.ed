@@ -28,7 +28,11 @@ export async function POST(req: NextRequest) {
     const dest = path.join(BACKUP_DIR, `beyon-backup-${stamp}.sqlite`)
     await writeFile(dest, await readFile(src))
     const destStats = await stat(dest)
-    return NextResponse.json({ ok: true, path: path.relative(process.cwd(), dest), size: destStats.size })
+    return NextResponse.json({
+      ok: true,
+      path: path.relative(process.cwd(), dest),
+      size: destStats.size,
+    })
   }
 
   if (action === 'restore') {

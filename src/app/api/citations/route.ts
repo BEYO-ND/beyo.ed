@@ -7,7 +7,8 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const docId = searchParams.get('docId') ?? undefined
   const db = getDb()
-  let sql = 'SELECT c.id, c.reference_id, c.doc_id, c.quote, c.page, c.created_at, r.type, r.title, r.authors, r.year, r.publisher, r.volume, r.issue, r.pages, r.doi, r.url, r.verified, r.citation_key FROM citations c JOIN references r ON r.id = c.reference_id WHERE 1=1'
+  let sql =
+    'SELECT c.id, c.reference_id, c.doc_id, c.quote, c.page, c.created_at, r.type, r.title, r.authors, r.year, r.publisher, r.volume, r.issue, r.pages, r.doi, r.url, r.verified, r.citation_key FROM citations c JOIN references r ON r.id = c.reference_id WHERE 1=1'
   const args: (string | number)[] = []
   if (docId) {
     sql += ' AND c.doc_id = ?'
@@ -46,8 +47,14 @@ export async function POST(req: NextRequest) {
   const now = Date.now()
   await db.execute({
     sql: 'INSERT INTO citations (id, reference_id, doc_id, quote, page, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-    args: [id, String(body.referenceId), (body.docId as string) ?? null, (body.quote as string) ?? null, body.page ? Number(body.page) : null, now],
+    args: [
+      id,
+      String(body.referenceId),
+      (body.docId as string) ?? null,
+      (body.quote as string) ?? null,
+      body.page ? Number(body.page) : null,
+      now,
+    ],
   })
   return NextResponse.json({ citation: { id } })
 }
-

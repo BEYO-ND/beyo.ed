@@ -4,7 +4,9 @@ import { getDb, initDb } from '@/lib/db'
 export async function GET() {
   await initDb()
   const db = getDb()
-  const pubs = await db.execute({ sql: 'SELECT * FROM publications ORDER BY published_at DESC LIMIT 100' })
+  const pubs = await db.execute({
+    sql: 'SELECT * FROM publications ORDER BY published_at DESC LIMIT 100',
+  })
   const publications = pubs.rows.map((r) => ({
     id: String(r.id),
     docId: String(r.doc_id),
@@ -26,9 +28,21 @@ export async function POST(req: NextRequest) {
   const now = Date.now()
   await db.execute({
     sql: `INSERT INTO publications (id, doc_id, title, venue, status, doi, published_at, version, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    args: [id, String(body.docId ?? ''), String(body.title ?? ''), String(body.venue ?? ''), (body.status as 'draft' | 'in-review' | 'accepted' | 'published') ?? 'draft', (body.doi as string) ?? null, body.publishedAt ? Number(body.publishedAt) : null, String(body.version ?? '1.0'), now],
+    args: [
+      id,
+      String(body.docId ?? ''),
+      String(body.title ?? ''),
+      String(body.venue ?? ''),
+      (body.status as 'draft' | 'in-review' | 'accepted' | 'published') ?? 'draft',
+      (body.doi as string) ?? null,
+      body.publishedAt ? Number(body.publishedAt) : null,
+      String(body.version ?? '1.0'),
+      now,
+    ],
   })
-  const pubs = await db.execute({ sql: 'SELECT * FROM publications ORDER BY published_at DESC LIMIT 100' })
+  const pubs = await db.execute({
+    sql: 'SELECT * FROM publications ORDER BY published_at DESC LIMIT 100',
+  })
   const publications = pubs.rows.map((r) => ({
     id: String(r.id),
     docId: String(r.doc_id),
@@ -41,4 +55,3 @@ export async function POST(req: NextRequest) {
   }))
   return NextResponse.json({ publications })
 }
-

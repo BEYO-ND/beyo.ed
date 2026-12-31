@@ -8,7 +8,12 @@ interface ShapeProps {
   animate?: boolean
 }
 
-export const Rectangle = ({ size = 100, color = '#000000', strokeWidth = 3, animate = true }: ShapeProps) => (
+export const Rectangle = ({
+  size = 100,
+  color = '#000000',
+  strokeWidth = 3,
+  animate = true,
+}: ShapeProps) => (
   <motion.svg
     width={size}
     height={size * 0.75}
@@ -31,7 +36,12 @@ export const Rectangle = ({ size = 100, color = '#000000', strokeWidth = 3, anim
   </motion.svg>
 )
 
-export const Square = ({ size = 100, color = '#000000', strokeWidth = 3, animate = true }: ShapeProps) => (
+export const Square = ({
+  size = 100,
+  color = '#000000',
+  strokeWidth = 3,
+  animate = true,
+}: ShapeProps) => (
   <motion.svg
     width={size}
     height={size}
@@ -54,7 +64,12 @@ export const Square = ({ size = 100, color = '#000000', strokeWidth = 3, animate
   </motion.svg>
 )
 
-export const Circle = ({ size = 100, color = '#000000', strokeWidth = 3, animate = true }: ShapeProps) => (
+export const Circle = ({
+  size = 100,
+  color = '#000000',
+  strokeWidth = 3,
+  animate = true,
+}: ShapeProps) => (
   <motion.svg
     width={size}
     height={size}
@@ -75,7 +90,12 @@ export const Circle = ({ size = 100, color = '#000000', strokeWidth = 3, animate
   </motion.svg>
 )
 
-export const Semicircle = ({ size = 100, color = '#000000', strokeWidth = 3, animate = true }: ShapeProps) => (
+export const Semicircle = ({
+  size = 100,
+  color = '#000000',
+  strokeWidth = 3,
+  animate = true,
+}: ShapeProps) => (
   <motion.svg
     width={size}
     height={size / 2}
@@ -103,7 +123,12 @@ export const Semicircle = ({ size = 100, color = '#000000', strokeWidth = 3, ani
   </motion.svg>
 )
 
-export const Pentagon = ({ size = 100, color = '#000000', strokeWidth = 3, animate = true }: ShapeProps) => {
+export const Pentagon = ({
+  size = 100,
+  color = '#000000',
+  strokeWidth = 3,
+  animate = true,
+}: ShapeProps) => {
   const points = []
   const centerX = size / 2
   const centerY = size / 2
@@ -137,7 +162,12 @@ export const Pentagon = ({ size = 100, color = '#000000', strokeWidth = 3, anima
   )
 }
 
-export const Hexagon = ({ size = 100, color = '#000000', strokeWidth = 3, animate = true }: ShapeProps) => {
+export const Hexagon = ({
+  size = 100,
+  color = '#000000',
+  strokeWidth = 3,
+  animate = true,
+}: ShapeProps) => {
   const points = []
   const centerX = size / 2
   const centerY = size / 2
@@ -171,7 +201,12 @@ export const Hexagon = ({ size = 100, color = '#000000', strokeWidth = 3, animat
   )
 }
 
-export const Triangle = ({ size = 100, color = '#000000', strokeWidth = 3, animate = true }: ShapeProps) => {
+export const Triangle = ({
+  size = 100,
+  color = '#000000',
+  strokeWidth = 3,
+  animate = true,
+}: ShapeProps) => {
   const points = []
   const centerX = size / 2
   const centerY = size / 2

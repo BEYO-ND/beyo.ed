@@ -128,12 +128,8 @@ export default function RacePage() {
             <Rabbit size={80} />
             <Turtle size={80} />
           </div>
-          <h1 className="text-5xl font-display font-bold mb-4 text-black">
-            Rabbit vs Turtle Race
-          </h1>
-          <p className="text-2xl text-gray-800">
-            හාවායි ඉබ්බායි තරගය | Who will win?
-          </p>
+          <h1 className="text-5xl font-display font-bold mb-4 text-black">Rabbit vs Turtle Race</h1>
+          <p className="text-2xl text-gray-800">හාවායි ඉබ්බායි තරගය | Who will win?</p>
         </motion.div>
 
         <div className="max-w-5xl mx-auto">
@@ -261,11 +257,12 @@ export default function RacePage() {
                     <h3 className="font-bold mb-3">Moral of the Story</h3>
                     <p className="text-gray-800 mb-2">
                       Consistency and perseverance often beat talent that doesn&apos;t stay focused.
-                      The turtle kept moving steadily while the rabbit got distracted by overconfidence.
+                      The turtle kept moving steadily while the rabbit got distracted by
+                      overconfidence.
                     </p>
                     <p className="text-gray-600 text-sm">
-                      ස්ථිරභාවය සහ නොපැකිලි උත්සාහය බොහෝ විට නොසැලකිලි දක්වන දක්ෂතාවයක් පරාද කරයි.
-                      හාවා අධික ආත්මවිශ්වාසයෙන් අවධානය යොමු නොකළ අතර, ඉබ්බා නිරන්තර ඉදිරියට ගියේය.
+                      ස්ථිරභාවය සහ නොපැකිලි උත්සාහය බොහෝ විට නොසැලකිලි දක්වන දක්ෂතාවයක් පරාද කරයි. හාවා අධික
+                      ආත්මවිශ්වාසයෙන් අවධානය යොමු නොකළ අතර, ඉබ්බා නිරන්තර ඉදිරියට ගියේය.
                     </p>
                   </div>
                 </Card>
@@ -283,9 +280,7 @@ export default function RacePage() {
                   <div className="text-gray-800">
                     Walks steadily at 1 meter per second without stopping
                   </div>
-                  <div className="text-sm text-gray-600">
-                    තත්පරයකට මීටර් 1ක් බැගින් නිරන්තරයෙන් ඉදිරියට යයි
-                  </div>
+                  <div className="text-sm text-gray-600">තත්පරයකට මීටර් 1ක් බැගින් නිරන්තරයෙන් ඉදිරියට යයි</div>
                 </div>
               </div>
               <div className="flex items-start gap-3">

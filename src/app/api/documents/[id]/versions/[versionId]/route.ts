@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb, initDb } from '@/lib/db'
 
-export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string; versionId: string }> }) {
+export async function POST(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string; versionId: string }> }
+) {
   const { id, versionId } = await params
   await initDb()
   const db = getDb()

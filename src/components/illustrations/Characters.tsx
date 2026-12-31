@@ -90,11 +90,22 @@ export const Calculator = ({ size = 64, animate = true, className }: CharacterPr
     transition={{ duration: 1, repeat: Infinity, repeatType: 'reverse' }}
   >
     {/* Body */}
-    <rect x="8" y="8" width="48" height="48" rx="4" fill="#FFFFFF" stroke="#000000" strokeWidth="2" />
+    <rect
+      x="8"
+      y="8"
+      width="48"
+      height="48"
+      rx="4"
+      fill="#FFFFFF"
+      stroke="#000000"
+      strokeWidth="2"
+    />
     {/* Screen */}
     <rect x="12" y="12" width="40" height="16" fill="#E5E5E5" stroke="#000000" strokeWidth="1" />
     {/* Display number */}
-    <text x="32" y="24" textAnchor="middle" fontSize="12" fill="#000000" fontWeight="bold">123</text>
+    <text x="32" y="24" textAnchor="middle" fontSize="12" fill="#000000" fontWeight="bold">
+      123
+    </text>
     {/* Buttons */}
     <circle cx="20" cy="36" r="5" fill="#00A859" stroke="#000000" strokeWidth="1" />
     <circle cx="32" cy="36" r="5" fill="#00A859" stroke="#000000" strokeWidth="1" />

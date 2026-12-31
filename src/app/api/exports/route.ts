@@ -37,8 +37,17 @@ export async function POST(req: NextRequest) {
   const now = Date.now()
   await db.execute({
     sql: `INSERT INTO exports (id, doc_id, doc_title, format, file_name, size, status, published, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    args: [id, (body.docId as string) ?? null, String(body.docTitle ?? 'Untitled'), String(body.format ?? 'pdf'), String(body.fileName ?? 'export'), body.size ? Number(body.size) : null, 'completed', body.published ? 1 : 0, now],
+    args: [
+      id,
+      (body.docId as string) ?? null,
+      String(body.docTitle ?? 'Untitled'),
+      String(body.format ?? 'pdf'),
+      String(body.fileName ?? 'export'),
+      body.size ? Number(body.size) : null,
+      'completed',
+      body.published ? 1 : 0,
+      now,
+    ],
   })
   return NextResponse.json({ export: { id } })
 }
-

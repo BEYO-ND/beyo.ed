@@ -18,7 +18,8 @@ export const HEADING_STYLES: Record<number, (typeof HeadingLevel)[keyof typeof H
 }
 
 export function contentToHtml(doc: Record<string, unknown> | null): string {
-  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  const esc = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
   const renderInline = (node: unknown, marks: string[]): string => {
     if (Array.isArray(node)) return node.map((n) => renderInline(n, marks)).join('')
     if (!node || typeof node !== 'object') return ''
@@ -58,22 +59,30 @@ export function contentToHtml(doc: Record<string, unknown> | null): string {
     }
     if (type === 'bulletList') {
       const list = Array.isArray(obj.content) ? obj.content : []
-      const items = list.map((li) => `<li>${renderNode((li as { content?: unknown })?.content ?? [], marks)}</li>`).join('')
+      const items = list
+        .map((li) => `<li>${renderNode((li as { content?: unknown })?.content ?? [], marks)}</li>`)
+        .join('')
       return `<ul>${items}</ul>`
     }
     if (type === 'orderedList') {
       const list = Array.isArray(obj.content) ? obj.content : []
-      const items = list.map((li) => `<li>${renderNode((li as { content?: unknown })?.content ?? [], marks)}</li>`).join('')
+      const items = list
+        .map((li) => `<li>${renderNode((li as { content?: unknown })?.content ?? [], marks)}</li>`)
+        .join('')
       return `<ol>${items}</ol>`
     }
-    if (type === 'blockquote') return `<blockquote>${renderNode((obj.content as unknown) ?? [], marks)}</blockquote>`
-    if (type === 'codeBlock') return `<pre><code>${renderNode((obj.content as unknown) ?? [], marks)}</code></pre>`
+    if (type === 'blockquote')
+      return `<blockquote>${renderNode((obj.content as unknown) ?? [], marks)}</blockquote>`
+    if (type === 'codeBlock')
+      return `<pre><code>${renderNode((obj.content as unknown) ?? [], marks)}</code></pre>`
     if (type === 'horizontalRule') return '<hr />'
     if (obj.content) return renderNode(obj.content, marks)
     return ''
   }
   const blocks = (doc as { content?: unknown } | null)?.content
-  const body = Array.isArray(blocks) ? blocks.map((b) => renderNode(b, [])).join('\n') : renderNode(blocks, [])
+  const body = Array.isArray(blocks)
+    ? blocks.map((b) => renderNode(b, [])).join('\n')
+    : renderNode(blocks, [])
   const css = `body{font-family:Georgia,serif;color:#17231f} h1{font-size:28px} h2{font-size:22px} h3{font-size:18px} blockquote{border-left:3px solid #079669;padding-left:12px;color:#4c5f58} pre{background:#101c19;color:#f1f7f3;padding:12px;border-radius:8px;overflow:auto} code{font-family:ui-monospace,monospace}`
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`
 }
@@ -86,10 +95,12 @@ function docToPlainText(doc: Record<string, unknown> | null): string {
     const obj = node as Record<string, unknown>
     const type = String(obj.type ?? '')
     if (type.startsWith('heading')) {
-      const lvl = Math.min(6, Math.max(1, Number((obj.attrs as Record<string, unknown>)?.level ?? 2)))
+      const lvl = Math.min(
+        6,
+        Math.max(1, Number((obj.attrs as Record<string, unknown>)?.level ?? 2))
+      )
       parts.push(`${'#'.repeat(lvl)} ${String(obj.content ?? '')}`)
-    }
-    else if (type === 'paragraph') parts.push(String(obj.content ?? ''))
+    } else if (type === 'paragraph') parts.push(String(obj.content ?? ''))
     if (obj.content) walk(obj.content)
   }
   walk((doc as { content?: unknown } | null)?.content)
@@ -97,11 +108,15 @@ function docToPlainText(doc: Record<string, unknown> | null): string {
 }
 
 export function contentToMarkdown(doc: Record<string, unknown> | null): string {
-  const lines = docToPlainText(doc).split('\n').filter((l) => l.trim().length > 0)
+  const lines = docToPlainText(doc)
+    .split('\n')
+    .filter((l) => l.trim().length > 0)
   return lines.map((l) => (l.startsWith('#') ? l : `- ${l}`)).join('\n') + '\n'
 }
 
-export async function generateDocxBlob(doc: Record<string, unknown> | null): Promise<ExportFormatResult> {
+export async function generateDocxBlob(
+  doc: Record<string, unknown> | null
+): Promise<ExportFormatResult> {
   const children: Paragraph[] = []
   const blocks = (doc as { content?: unknown } | null)?.content
   const walk = (node: unknown) => {
@@ -125,8 +140,14 @@ export async function generateDocxBlob(doc: Record<string, unknown> | null): Pro
   walk(blocks)
   const d = new Document({ sections: [{ children }] })
   const buffer = await Packer.toBuffer(d)
-  const blob = new Blob([new Uint8Array(buffer) as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
-  return { blob, fileName: 'beyond-export.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }
+  const blob = new Blob([new Uint8Array(buffer) as BlobPart], {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  })
+  return {
+    blob,
+    fileName: 'beyond-export.docx',
+    mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  }
 }
 
 function flattenToRuns(node: unknown, marks: Record<string, unknown> = {}): TextRun[] {
@@ -137,8 +158,17 @@ function flattenToRuns(node: unknown, marks: Record<string, unknown> = {}): Text
     const obj = n as Record<string, unknown>
     const type = String(obj.type ?? '')
     const m: Record<string, unknown> = { ...marks }
-    for (const key of ['bold', 'italic', 'strike', 'underline', 'code', 'subscript', 'superscript']) {
-      if (Array.isArray(obj.marks) && obj.marks.some((mk: { type?: string }) => mk.type === key)) m[key] = true
+    for (const key of [
+      'bold',
+      'italic',
+      'strike',
+      'underline',
+      'code',
+      'subscript',
+      'superscript',
+    ]) {
+      if (Array.isArray(obj.marks) && obj.marks.some((mk: { type?: string }) => mk.type === key))
+        m[key] = true
     }
     if (type === 'text') {
       runs.push(
@@ -152,7 +182,8 @@ function flattenToRuns(node: unknown, marks: Record<string, unknown> = {}): Text
           superScript: Boolean(m.superscript),
           color: typeof m.color === 'string' ? m.color.replace('#', '') : undefined,
           font: typeof m.fontFamily === 'string' ? m.fontFamily : undefined,
-          size: typeof m.fontSize === 'string' ? Math.round((parseFloat(m.fontSize) || 16) * 2) : 20,
+          size:
+            typeof m.fontSize === 'string' ? Math.round((parseFloat(m.fontSize) || 16) * 2) : 20,
         })
       )
       return
@@ -180,7 +211,11 @@ export async function generateBibliographyText(
   citedRefIds: string[]
 ): Promise<string> {
   const cited = refs.filter((r) => citedRefIds.includes(r.id))
-  const entries = generateBibliography(cited, style, cited.map((_, i) => i))
+  const entries = generateBibliography(
+    cited,
+    style,
+    cited.map((_, i) => i)
+  )
   const lines = entries.map((e) => e.text)
   if (style === 'ieee') {
     let n = 1

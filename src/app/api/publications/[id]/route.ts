@@ -8,9 +8,19 @@ export async function PATCH(_req: NextRequest, { params }: { params: Promise<{ i
   const db = getDb()
   await db.execute({
     sql: 'UPDATE publications SET title = COALESCE(?, title), venue = COALESCE(?, venue), status = COALESCE(?, status), doi = COALESCE(?, doi), published_at = COALESCE(?, published_at), version = COALESCE(?, version) WHERE id = ?',
-    args: [String(body.title ?? '') || null, String(body.venue ?? '') || null, (body.status as 'draft' | 'in-review' | 'accepted' | 'published') || null, (body.doi as string) || null, body.publishedAt ? Number(body.publishedAt) : null, String(body.version ?? '') || null, id],
+    args: [
+      String(body.title ?? '') || null,
+      String(body.venue ?? '') || null,
+      (body.status as 'draft' | 'in-review' | 'accepted' | 'published') || null,
+      (body.doi as string) || null,
+      body.publishedAt ? Number(body.publishedAt) : null,
+      String(body.version ?? '') || null,
+      id,
+    ],
   })
-  const pubs = await db.execute({ sql: 'SELECT * FROM publications ORDER BY published_at DESC LIMIT 100' })
+  const pubs = await db.execute({
+    sql: 'SELECT * FROM publications ORDER BY published_at DESC LIMIT 100',
+  })
   const publications = pubs.rows.map((r) => ({
     id: String(r.id),
     docId: String(r.doc_id),
