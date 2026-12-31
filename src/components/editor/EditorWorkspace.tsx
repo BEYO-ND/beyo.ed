@@ -583,6 +583,48 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
             onChange={(e) => persistDesign({ ...design, background: e.target.value })}
             className="mb-2 h-10 w-full rounded-xl border-2 border-border"
           />
+          <div className="mt-4 border-t border-border pt-3">
+            <label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-2">
+              <input
+                type="checkbox"
+                checked={design.pageNumbers?.enabled ?? false}
+                onChange={(e) => persistDesign({ ...design, pageNumbers: { ...(design.pageNumbers ?? { start: 1, format: 'arabic', fontSize: 10 }), enabled: e.target.checked } })}
+              />
+              Page numbers
+            </label>
+            <label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-2">
+              <input
+                type="checkbox"
+                checked={design.header?.enabled ?? false}
+                onChange={(e) => persistDesign({ ...design, header: { ...(design.header ?? { text: '', alignment: 'center', fontSize: 10 }), enabled: e.target.checked } })}
+              />
+              Header
+            </label>
+            {design.header?.enabled && (
+              <input
+                value={design.header.text}
+                onChange={(e) => persistDesign({ ...design, header: { ...(design.header!), text: e.target.value } })}
+                placeholder="Header text"
+                className="mb-2 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+              />
+            )}
+            <label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-2">
+              <input
+                type="checkbox"
+                checked={design.footer?.enabled ?? false}
+                onChange={(e) => persistDesign({ ...design, footer: { ...(design.footer ?? { text: '', alignment: 'center', fontSize: 10, showPageNumber: false }), enabled: e.target.checked } })}
+              />
+              Footer
+            </label>
+            {design.footer?.enabled && (
+              <input
+                value={design.footer.text}
+                onChange={(e) => persistDesign({ ...design, footer: { ...(design.footer!), text: e.target.value } })}
+                placeholder="Footer text"
+                className="mb-2 w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+              />
+            )}
+          </div>
           <Button variant="outline" size="sm" onClick={() => persistDesign(DEFAULT_PAGE_DESIGN)}>
             Reset page design
           </Button>
