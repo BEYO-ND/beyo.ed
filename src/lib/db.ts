@@ -1,11 +1,18 @@
 import { createClient, type Client } from '@libsql/client'
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
 
-const DB_PATH = process.env.BEYOND_DB_PATH ?? 'file:/home/dulshan/Desktop/Beyond/beyon.ed/data/database/beyon.db'
+const DEFAULT_DB_DIR = path.join(process.cwd(), 'data')
+const DEFAULT_DB_FILE = path.join(DEFAULT_DB_DIR, 'beyon.db')
+const DB_PATH = process.env.BEYOND_DB_PATH ?? `file:${DEFAULT_DB_FILE}`
 
 let client: Client | null = null
 
 export function getDb(): Client {
   if (!client) {
+    if (!process.env.BEYOND_DB_PATH) {
+      mkdirSync(DEFAULT_DB_DIR, { recursive: true })
+    }
     client = createClient({ url: DB_PATH })
   }
   return client
