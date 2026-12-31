@@ -60,7 +60,7 @@ const PageBreak = Node.create({
     return {
       insertPageBreak:
         () =>
-        ({ commands }) =>
+        ({ commands }: any) =>
           commands.insertContent({ type: this.name }),
     } as any
   },
