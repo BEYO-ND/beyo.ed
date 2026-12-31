@@ -204,6 +204,11 @@ const MIGRATIONS: Migration[] = [
 ]
 
 let initPromise: Promise<void> | null = null
+let initError: string | null = null
+
+export function getDbStatus() {
+  return { ready: initPromise !== null && initError === null, error: initError, path: DB_PATH }
+}
 
 export async function initDb(): Promise<void> {
   if (!initPromise) {
@@ -231,9 +236,12 @@ export async function initDb(): Promise<void> {
       }
 
       await seedDefaultData(db)
+      initError = null
       console.log('[beyon] SQLite database ready at', DB_PATH)
     })().catch((e: Error) => {
       initPromise = null
+      initError = e?.message ?? 'Unknown database initialization error'
+      console.error('[beyon] database init failed:', initError)
       throw e
     })
   }
