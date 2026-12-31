@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getDb, initDb } from '@/lib/db'
 import { uid } from '@/lib/types'
 import type { Template } from '@/lib/types'
+import { apiBadRequest } from '@/lib/apiResponse'
+import { createTemplateSchema } from '@/lib/validation'
 
 export async function GET(req: NextRequest) {
   await initDb()
@@ -45,6 +47,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   await initDb()
   const body = await req.json().catch(() => ({}))
+  const parsed = createTemplateSchema.safeParse(body)
+  if (!parsed.success) return apiBadRequest(parsed.error.issues[0]?.message ?? 'Invalid request body')
+  const data = parsed.data
   const now = Date.now()
   const id = String(body.id ?? uid())
   const db = getDb()
@@ -54,14 +59,14 @@ export async function POST(req: NextRequest) {
          ON CONFLICT(id) DO UPDATE SET name = excluded.name, description = excluded.description, category = excluded.category, doc_type = excluded.doc_type, status = excluded.status, is_default = excluded.is_default, config_json = excluded.config_json, updated_at = excluded.updated_at`,
     args: [
       id,
-      String(body.name ?? 'Untitled Template'),
-      String(body.description ?? ''),
-      String(body.category ?? 'Academic Papers'),
-      String(body.docType ?? 'research-paper'),
+      String(data.name),
+      String(data.description ?? ''),
+      String(data.category ?? 'Academic Papers'),
+      String(data.docType ?? 'research-paper'),
       (body.status as Template['status']) || 'draft',
-      body.isDefault ? 1 : 0,
+      data.isDefault ? 1 : 0,
       body.builtin ? 1 : 0,
-      JSON.stringify(body.config ?? {}),
+      JSON.stringify(data.config ?? {}),
       now,
       now,
       Number(body.usedCount ?? 0),

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiBadRequest, apiNotFound } from '@/lib/apiResponse'
+import { createDocumentSchema } from '@/lib/validation'
 import { getDb, initDb } from '@/lib/db'
 import { uid } from '@/lib/types'
 import { ALL_DOC_TYPES, type DocStatus, type DocType } from '@/lib/types'
@@ -71,17 +72,15 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   await initDb()
   const body = await req.json().catch(() => ({}))
-  const title = String(body.title ?? '').trim()
-  const type = String(body.type ?? '') as DocType
-  const status = (String(body.status ?? 'draft') as DocStatus) || 'draft'
-  const author = String(body.author ?? 'Local Author')
+  const parsed = createDocumentSchema.safeParse(body)
+  if (!parsed.success) return apiBadRequest(parsed.error.issues[0]?.message ?? 'Invalid request body')
+  const title = String((parsed.data.title ?? (body as any).title) ?? '').trim()
+  const type = String(parsed.data.type ?? '') as DocType
+  const status = ((parsed.data.status ?? 'draft') as DocStatus) || 'draft'
+  const author = String(parsed.data.author ?? 'Local Author')
 
-  if (!title) return apiBadRequest('Title is required')
   if (!ALL_DOC_TYPES.includes(type))
     return apiBadRequest('Invalid document type')
-  if (!['draft', 'review', 'published', 'archived'].includes(status)) {
-    return apiBadRequest('Invalid status')
-  }
 
   const now = Date.now()
   const id = String(body.id ?? uid())
