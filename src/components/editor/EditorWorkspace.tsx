@@ -217,19 +217,37 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
     if (!doc) return
     const json = JSON.stringify(content)
     if (json === savedJsonRef.current) return
-    setSaveState('saving')
-    const timer = setTimeout(async () => {
+    let cancelled = false
+    let retryTimer: ReturnType<typeof setTimeout> | null = null
+
+    const runSave = async (attempt = 0) => {
+      setSaveState('saving')
       try {
         await api.documents.update(doc.id, { content })
+        if (cancelled) return
         savedJsonRef.current = json
         setSaveState('saved')
         setLastSavedAt(Date.now())
       } catch {
+        if (cancelled) return
+        if (attempt < 1) {
+          retryTimer = setTimeout(() => void runSave(attempt + 1), 3000)
+          return
+        }
         setSaveState('error')
         toast('Autosave failed — check that the local database is reachable.', 'error')
       }
+    }
+
+    const timer = setTimeout(() => {
+      void runSave()
     }, 2500)
-    return () => clearTimeout(timer)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      if (retryTimer) clearTimeout(retryTimer)
+    }
   }, [content, doc, toast])
 
   // Debounced title persistence.
