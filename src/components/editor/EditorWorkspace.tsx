@@ -288,7 +288,8 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
     const words = text.split(/\s+/).filter(Boolean).length
     const chars = text.replace(/\s/g, '').length
     const pages = estimatePageCount(content as never)
-    return { words, chars, pages }
+    const readingMinutes = Math.max(1, Math.ceil(words / 200))
+    return { words, chars, pages, readingMinutes }
   }, [content])
 
   const headings = useMemo(() => collectHeadings(content as never), [content])
@@ -593,6 +594,7 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
         <span>{wordStats.words} words</span>
         <span>{wordStats.chars} characters</span>
         <span>{wordStats.pages} page(s)</span>
+        <span>{wordStats.readingMinutes} min read</span>
         <span className="ml-auto flex items-center gap-2">
           {saveState === 'saved' ? (
             <Check className="h-3.5 w-3.5 text-accent" />
