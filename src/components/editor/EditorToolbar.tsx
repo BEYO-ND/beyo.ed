@@ -140,7 +140,14 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
       {iconBtn('Bullet list', List, () => editor.chain().focus().toggleBulletList().run())}
       {iconBtn('Numbered list', ListOrdered, () => editor.chain().focus().toggleOrderedList().run())}
       {iconBtn('Quote', Quote, () => editor.chain().focus().toggleBlockquote().run())}
-      {iconBtn('Code block', Code, () => editor.chain().focus().toggleCodeBlock().run())}
+      {iconBtn('Code block', Code, () => {
+        if (editor.isActive('codeBlock')) {
+          editor.chain().focus().toggleCodeBlock().run()
+          return
+        }
+        const language = window.prompt('Code language (optional)', 'javascript') || undefined
+        editor.chain().focus().toggleCodeBlock(language ? { language } : undefined).run()
+      })}
       {iconBtn('Divider', Minus, () => editor.chain().focus().setHorizontalRule().run())}
       {iconBtn('Table', TableIcon, () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())}
       {iconBtn('Add row', List, () => editor.chain().focus().addRowAfter().run())}
