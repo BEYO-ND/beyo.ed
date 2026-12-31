@@ -8,6 +8,7 @@ import { Copy, Download, LayoutGrid, List, Pencil, Plus, Search, Star, Trash2 } 
 import { api } from '@/lib/api'
 import { createDocument } from '@/lib/createDoc'
 import type { DocStatus, Document, DocType } from '@/lib/types'
+import { ALL_DOC_TYPES } from '@/lib/types'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
 import Card from '@/components/ui/Card'
@@ -33,6 +34,11 @@ export default function LibraryPage() {
   const [deleting, setDeleting] = useState<Document | null>(null)
   const [renaming, setRenaming] = useState<Document | null>(null)
   const [renameValue, setRenameValue] = useState('')
+  const [createOpen, setCreateOpen] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [createTitle, setCreateTitle] = useState('')
+  const [createType, setCreateType] = useState<DocType>('research-paper')
+  const [createCategory, setCreateCategory] = useState('General Knowledge')
 
   useEffect(() => {
     async function load() {
@@ -128,6 +134,23 @@ export default function LibraryPage() {
     window.location.href = `/exports?doc=${doc.id}&format=${format}`
   }
 
+  async function submitCreate() {
+    setCreating(true)
+    try {
+      const doc = await createDocument({
+        type: createType,
+        title: createTitle.trim() || undefined,
+        category: createCategory.trim() || 'General Knowledge',
+      })
+      setCreateOpen(false)
+      router.push(`/editor/${doc.id}`)
+    } catch {
+      toast('Could not create the document.', 'error')
+    } finally {
+      setCreating(false)
+    }
+  }
+
   return (
     <div className="space-y-8">
       <div className="section-rule">
@@ -139,16 +162,7 @@ export default function LibraryPage() {
             you left off.
           </p>
         </div>
-        <Button
-          onClick={async () => {
-            try {
-              const doc = await createDocument({ type: 'research-paper' })
-              router.push(`/editor/${doc.id}`)
-            } catch {
-              toast('Could not create the document.', 'error')
-            }
-          }}
-        >
+        <Button onClick={() => { setCreateTitle(''); setCreateType('research-paper'); setCreateCategory('General Knowledge'); setCreateOpen(true) }}>
           <span className="inline-flex items-center gap-2">
             <Plus className="h-4 w-4" /> New document
           </span>
@@ -402,6 +416,34 @@ export default function LibraryPage() {
               <Button size="sm" onClick={() => saveRename(renaming)}>
                 Save
               </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {createOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => !creating && setCreateOpen(false)}>
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6" onClick={(e) => e.stopPropagation()}>
+            <h2 className="mb-4 font-display text-xl font-semibold tracking-tight text-ink">Create document</h2>
+            <div className="space-y-3">
+              <label className="block text-xs font-bold uppercase tracking-wide text-text-2">
+                Title
+                <Input value={createTitle} onChange={(e) => setCreateTitle(e.target.value)} placeholder="Untitled document" className="mt-1" />
+              </label>
+              <label className="block text-xs font-bold uppercase tracking-wide text-text-2">
+                Type
+                <select value={createType} onChange={(e) => setCreateType(e.target.value as DocType)} className="mt-1 w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm font-semibold text-text">
+                  {ALL_DOC_TYPES.map((t) => <option key={t} value={t}>{t.replace(/-/g, ' ')}</option>)}
+                </select>
+              </label>
+              <label className="block text-xs font-bold uppercase tracking-wide text-text-2">
+                Category
+                <Input value={createCategory} onChange={(e) => setCreateCategory(e.target.value)} className="mt-1" />
+              </label>
+            </div>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => setCreateOpen(false)} disabled={creating}>Cancel</Button>
+              <Button size="sm" onClick={submitCreate} disabled={creating}>{creating ? 'Creating…' : 'Create & open'}</Button>
             </div>
           </div>
         </div>
