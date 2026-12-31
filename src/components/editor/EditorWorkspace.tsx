@@ -208,7 +208,13 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
     Array<{ id: string; version: number; savedAt: number; label: string }>
   >([])
   const [showVersions, setShowVersions] = useState(false)
+  const [metaOpen, setMetaOpen] = useState(false)
   const [title, setTitle] = useState(doc.title)
+  const [status, setStatus] = useState<Document['status']>(doc.status)
+  const [category, setCategory] = useState(doc.category ?? '')
+  const [author, setAuthor] = useState(doc.author ?? '')
+  const [institution, setInstitution] = useState(doc.institution ?? '')
+  const [tagsText, setTagsText] = useState((doc.tags ?? []).join(', '))
   const savedJsonRef = useRef<string>(JSON.stringify(doc.content ?? null))
 
   const { editor } = useBeyonEditor({ content, onChange: setContent })
@@ -374,6 +380,9 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
           Saved {new Date(lastSavedAt).toLocaleTimeString()}
         </span>
         <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setMetaOpen((v) => !v)}>
+            Details
+          </Button>
           <Button variant="outline" size="sm" onClick={save}>
             <Save className="h-4 w-4" /> Save
           </Button>
@@ -388,6 +397,49 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
           </Button>
         </div>
       </div>
+
+      {metaOpen && (
+        <div className="border-b-2 border-border bg-surface px-4 py-3">
+          <div className="grid gap-3 md:grid-cols-5">
+            <label className="text-xs font-semibold text-text-2">
+              Status
+              <select value={status} onChange={(e) => setStatus(e.target.value as Document['status'])} className="mt-1 w-full rounded-lg border border-border bg-bg px-2 py-2 text-sm">
+                <option value="draft">Draft</option>
+                <option value="review">Review</option>
+                <option value="published">Published</option>
+                <option value="archived">Archived</option>
+              </select>
+            </label>
+            <label className="text-xs font-semibold text-text-2">
+              Category
+              <input value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-bg px-2 py-2 text-sm" />
+            </label>
+            <label className="text-xs font-semibold text-text-2">
+              Author
+              <input value={author} onChange={(e) => setAuthor(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-bg px-2 py-2 text-sm" />
+            </label>
+            <label className="text-xs font-semibold text-text-2">
+              Institution
+              <input value={institution} onChange={(e) => setInstitution(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-bg px-2 py-2 text-sm" />
+            </label>
+            <label className="text-xs font-semibold text-text-2">
+              Tags (comma separated)
+              <input value={tagsText} onChange={(e) => setTagsText(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-bg px-2 py-2 text-sm" />
+            </label>
+          </div>
+          <div className="mt-3 flex justify-end">
+            <Button size="sm" variant="primary" onClick={async () => {
+              const tags = tagsText.split(',').map((t) => t.trim()).filter(Boolean)
+              try {
+                await api.documents.update(doc.id, { status, category, author, institution, tags })
+                toast('Document details saved.')
+              } catch {
+                toast('Could not save document details.', 'error')
+              }
+            }}>Save details</Button>
+          </div>
+        </div>
+      )}
 
       <div className="flex min-h-0 flex-1">
         {/* left: outline + pages */}
