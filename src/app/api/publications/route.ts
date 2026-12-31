@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb, initDb } from '@/lib/db'
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   await initDb()
+  const { searchParams } = new URL(req.url)
+  const limit = Math.min(200, Math.max(1, Number(searchParams.get('limit') ?? 100)))
+  const offset = Math.max(0, Number(searchParams.get('offset') ?? 0))
   const db = getDb()
   const pubs = await db.execute({
-    sql: 'SELECT * FROM publications ORDER BY published_at DESC LIMIT 100',
+    sql: 'SELECT * FROM publications ORDER BY published_at DESC LIMIT ? OFFSET ?',
+    args: [limit, offset],
   })
   const publications = pubs.rows.map((r) => ({
     id: String(r.id),

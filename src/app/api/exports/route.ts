@@ -5,6 +5,8 @@ import { uid } from '@/lib/types'
 export async function GET(req: NextRequest) {
   await initDb()
   const { searchParams } = new URL(req.url)
+  const limit = Math.min(200, Math.max(1, Number(searchParams.get('limit') ?? 100)))
+  const offset = Math.max(0, Number(searchParams.get('offset') ?? 0))
   const docId = searchParams.get('docId') ?? undefined
   const db = getDb()
   let sql = 'SELECT * FROM exports WHERE 1=1'
@@ -13,7 +15,8 @@ export async function GET(req: NextRequest) {
     sql += ' AND doc_id = ?'
     args.push(docId)
   }
-  sql += ' ORDER BY created_at DESC LIMIT 100'
+  sql += ' ORDER BY created_at DESC LIMIT ? OFFSET ? LIMIT 100'
+  args.push(limit, offset)
   const result = await db.execute({ sql, args })
   const exports = result.rows.map((r) => ({
     id: String(r.id),

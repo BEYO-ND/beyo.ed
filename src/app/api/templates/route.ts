@@ -6,6 +6,8 @@ import type { Template } from '@/lib/types'
 export async function GET(req: NextRequest) {
   await initDb()
   const { searchParams } = new URL(req.url)
+  const limit = Math.min(200, Math.max(1, Number(searchParams.get('limit') ?? 100)))
+  const offset = Math.max(0, Number(searchParams.get('offset') ?? 0))
   const category = searchParams.get('category') ?? 'all'
   const docType = searchParams.get('docType') ?? 'all'
 

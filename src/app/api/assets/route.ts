@@ -10,6 +10,8 @@ const MAX_SIZE = 15 * 1024 * 1024 // 15 MB
 export async function GET(req: NextRequest) {
   await initDb()
   const { searchParams } = new URL(req.url)
+  const limit = Math.min(200, Math.max(1, Number(searchParams.get('limit') ?? 100)))
+  const offset = Math.max(0, Number(searchParams.get('offset') ?? 0))
   const kind = searchParams.get('kind') ?? 'all'
   const search = (searchParams.get('search') ?? '').trim()
   const db = getDb()
@@ -24,7 +26,8 @@ export async function GET(req: NextRequest) {
     const like = `%${search}%`
     args.push(like, like)
   }
-  sql += ' ORDER BY created_at DESC LIMIT 200'
+  sql += ' ORDER BY created_at DESC LIMIT ? OFFSET ?'
+  args.push(limit, offset)
   const result = await db.execute({ sql, args })
   const assets = result.rows.map((r) => ({
     id: String(r.id),

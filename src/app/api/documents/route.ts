@@ -12,6 +12,8 @@ export async function GET(req: NextRequest) {
   const search = (searchParams.get('search') ?? '').trim()
   const favorites = searchParams.get('favorites') === '1'
   const sort = searchParams.get('sort') ?? 'updated'
+  const limit = Math.min(200, Math.max(1, Number(searchParams.get('limit') ?? 50)))
+  const offset = Math.max(0, Number(searchParams.get('offset') ?? 0))
 
   const db = getDb()
   let sql = 'SELECT * FROM documents WHERE 1=1'
@@ -38,7 +40,8 @@ export async function GET(req: NextRequest) {
     args.push(like, like, like, like)
   }
 
-  sql += ` ORDER BY updated_at ${sort === 'title' ? 'LOWER(title)' : 'DESC'} LIMIT 200`
+  sql += sort === 'title' ? ' ORDER BY LOWER(title) ASC LIMIT ? OFFSET ?' : ' ORDER BY updated_at DESC LIMIT ? OFFSET ?'
+  args.push(limit, offset)
 
   const result = await db.execute({ sql, args })
   const rows = result.rows.map((r) => ({
