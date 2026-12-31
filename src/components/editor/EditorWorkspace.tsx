@@ -215,6 +215,7 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
   const [author, setAuthor] = useState(doc.author ?? '')
   const [institution, setInstitution] = useState(doc.institution ?? '')
   const [tagsText, setTagsText] = useState((doc.tags ?? []).join(', '))
+  const [meta, setMeta] = useState<DocMeta>(doc.meta ?? {})
   const savedJsonRef = useRef<string>(JSON.stringify(doc.content ?? null))
 
   const { editor } = useBeyonEditor({ content, onChange: setContent })
@@ -339,11 +340,12 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
 
   const persistDesign = (next: PageDesignSettings) => {
     setDesign(next)
-    const meta: Partial<DocMeta> = {
-      ...(doc.meta ?? {}),
+    const nextMeta: DocMeta = {
+      ...meta,
       pageSettings: { ...next } as DocMeta['pageSettings'],
     }
-    api.documents.update(doc.id, { meta }).catch(() => undefined)
+    setMeta(nextMeta)
+    api.documents.update(doc.id, { meta: nextMeta }).catch(() => undefined)
   }
 
   return (
@@ -432,7 +434,9 @@ export default function EditorWorkspace({ doc, onBack }: { doc: Document; onBack
             <Button size="sm" variant="primary" onClick={async () => {
               const tags = tagsText.split(',').map((t) => t.trim()).filter(Boolean)
               try {
-                await api.documents.update(doc.id, { status, category, author, institution, tags })
+                const nextMeta: DocMeta = { ...meta }
+                setMeta(nextMeta)
+                await api.documents.update(doc.id, { status, category, author, institution, tags, meta: nextMeta })
                 toast('Document details saved.')
               } catch {
                 toast('Could not save document details.', 'error')
