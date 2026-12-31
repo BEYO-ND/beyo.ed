@@ -191,6 +191,16 @@ const MIGRATIONS: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_documents_deleted ON documents (deleted_at);
     `,
   },
+  {
+    version: 3,
+    name: 'document_filter_indexes',
+    sql: `
+      CREATE INDEX IF NOT EXISTS idx_documents_type ON documents (type);
+      CREATE INDEX IF NOT EXISTS idx_documents_category ON documents (category);
+      CREATE INDEX IF NOT EXISTS idx_documents_favorites ON documents (favorites);
+      CREATE INDEX IF NOT EXISTS idx_documents_template_id ON documents (template_id);
+    `,
+  },
 ]
 
 let initPromise: Promise<void> | null = null
