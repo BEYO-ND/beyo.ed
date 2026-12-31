@@ -39,3 +39,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local app data (sqlite db, uploads, backups)
+/data/
+
+# AI / agent tooling (never commit)
+AGENTS.md
+AGENT.md
+CLAUDE.md
+.claude/
+.cursor/
+.cursorrules
+.windsurfrules
+.aider*
+.opencode/
+.github/copilot-instructions.md
+
+# scratch / local test files
+__dbtest*.ts

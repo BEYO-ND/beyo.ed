@@ -1,0 +1,102 @@
+'use client'
+
+import { Editor } from '@tiptap/core'
+import {
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
+  Baseline,
+  Bold,
+  Code,
+  Eraser,
+  Highlighter,
+  Heading1,
+  Heading2,
+  Heading3,
+  Italic,
+  Link as LinkIcon,
+  List,
+  ListOrdered,
+  Minus,
+  Palette,
+  Quote,
+  Redo2,
+  Strikethrough,
+  Subscript,
+  Superscript,
+  Type,
+  Underline,
+  Undo2,
+} from 'lucide-react'
+import { useState } from 'react'
+import { cn } from '@/lib/utils'
+import type { LucideIcon } from 'lucide-react'
+
+interface EditorToolbarProps {
+  editor: Editor | null
+}
+
+export default function EditorToolbar({ editor }: EditorToolbarProps) {
+  const [linkUrl, setLinkUrl] = useState('https://')
+
+  const iconBtn = (
+    label: string,
+    Icon: LucideIcon,
+    onClick: () => void,
+    active?: boolean,
+    disabled?: boolean
+  ) => (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        'inline-flex h-9 w-9 items-center justify-center rounded-lg transition disabled:opacity-40',
+        active ? 'bg-accent text-white' : 'text-text-2 hover:bg-surface-2 hover:text-text'
+      )}
+    >
+      <Icon className="h-4 w-4" />
+    </button>
+  )
+
+  if (!editor) {
+    return <div className="h-12 rounded-2xl border-2 border-border bg-surface" />
+  }
+
+  return (
+    <div className="sticky top-0 z-30 flex flex-wrap items-center gap-1 rounded-2xl border-2 border-border bg-surface p-2 shadow-sm">
+      {iconBtn('Undo', Undo2, () => editor.chain().undo().run(), false, !editor.can().undo())}
+      {iconBtn('Redo', Redo2, () => editor.chain().redo().run(), false, !editor.can().redo())}
+      <span className="mx-1 h-6 w-px bg-border" />
+      {iconBtn('Bold', Bold, () => editor.chain().toggleMark('bold').run(), editor.can().toggleMark('bold'))}
+      {iconBtn('Italic', Italic, () => editor.chain().toggleMark('italic').run(), editor.can().toggleMark('italic'))}
+      {iconBtn('Underline', Underline, () => editor.chain().toggleMark('underline').run())}
+      {iconBtn('Strikethrough', Strikethrough, () => editor.chain().toggleMark('strike').run())}
+      {iconBtn('Superscript', Superscript, () => editor.chain().focus().toggleSuperscript().run())}
+      {iconBtn('Subscript', Subscript, () => editor.chain().focus().toggleSubscript().run())}
+      {iconBtn('Text color', Palette, () => editor.chain().focus().setMark('textColor', { color: '#e4002b' }).run())}
+      {iconBtn('Highlight', Highlighter, () => editor.chain().focus().toggleMark('highlight', { color: '#ffe58f' }).run())}
+      {iconBtn('Font size', Type, () => editor.chain().focus().setMark('fontSize', { fontSize: '22px' }).run())}
+      {iconBtn('Font family', Type, () => editor.chain().focus().setFontFamily('Georgia, serif').run())}
+      <span className="mx-1 h-6 w-px bg-border" />
+      {iconBtn('Align left', AlignLeft, () => editor.chain().focus().setTextAlign('left').run())}
+      {iconBtn('Align center', AlignCenter, () => editor.chain().focus().setTextAlign('center').run())}
+      {iconBtn('Align right', AlignRight, () => editor.chain().focus().setTextAlign('right').run())}
+      {iconBtn('Align justify', AlignJustify, () => editor.chain().focus().setTextAlign('justify').run())}
+      {iconBtn('Heading 1', Heading1, () => editor.chain().focus().toggleHeading(1).run())}
+      {iconBtn('Heading 2', Heading2, () => editor.chain().focus().toggleHeading(2).run())}
+      {iconBtn('Heading 3', Heading3, () => editor.chain().focus().toggleHeading(3).run())}
+      {iconBtn('Bullet list', List, () => editor.chain().focus().toggleBulletList().run())}
+      {iconBtn('Numbered list', ListOrdered, () => editor.chain().focus().toggleOrderedList().run())}
+      {iconBtn('Quote', Quote, () => editor.chain().focus().toggleBlockquote().run())}
+      {iconBtn('Code block', Code, () => editor.chain().focus().toggleCodeBlock().run())}
+      {iconBtn('Divider', Minus, () => editor.chain().focus().chain().insertContent({ type: 'horizontalRule' }).run())}
+      {iconBtn('Link', LinkIcon, () => editor.chain().focus().setLink({ href: linkUrl }).run())}
+      {iconBtn('Clear formatting', Eraser, () => editor.chain().focus().clearNodes().run())}
+    </div>
+  )
+}

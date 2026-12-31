@@ -5,38 +5,17 @@ import { cn } from '@/lib/utils'
 interface CardProps {
   children: React.ReactNode
   className?: string
-  variant?: 'default' | 'bordered' | 'elevated'
-  animate?: boolean
 }
 
-const variantStyles = {
-  default: 'bg-white border-2 border-black',
-  bordered: 'bg-white border-4 border-black',
-  elevated: 'bg-white border-2 border-black shadow-2xl',
-}
-
-export default function Card({
-  children,
-  className,
-  variant = 'default',
-  animate = true,
-}: CardProps) {
-  const MotionComponent = animate ? motion.div : 'div'
-
+export default function Card({ children, className }: CardProps) {
   return (
-    <MotionComponent
-      {...(animate && {
-        initial: { scale: 0.95, opacity: 0 },
-        animate: { scale: 1, opacity: 1 },
-        transition: { duration: 0.3 }
-      })}
-      className={cn(
-        'rounded-2xl p-6',
-        variantStyles[variant],
-        className
-      )}
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className={cn('rounded-2xl border border-border bg-surface p-6 shadow-sm', className)}
     >
       {children}
-    </MotionComponent>
+    </motion.div>
   )
 }

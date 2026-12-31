@@ -1,34 +1,41 @@
-import type { Metadata } from "next";
-import { Nunito, Noto_Sans_Sinhala } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from 'next'
+import { DM_Sans, Playfair_Display, Noto_Sans_Sinhala } from 'next/font/google'
+import './globals.css'
+import { ThemeProvider } from '@/lib/theme'
 
-const nunito = Nunito({
-  variable: "--font-nunito",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  display: "swap",
-});
+const body = DM_Sans({
+  variable: '--font-nunito',
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+})
+
+const display = Playfair_Display({
+  variable: '--font-display-serif',
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  display: 'swap',
+})
 
 const sinhala = Noto_Sans_Sinhala({
-  variable: "--font-sinhala",
-  subsets: ["sinhala"],
-  weight: ["400", "600", "700"],
-  display: "swap",
-});
+  variable: '--font-sinhala',
+  subsets: ['sinhala'],
+  weight: ['400', '600', '700'],
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
-  title: "BEYOND Education — Papers & Books Studio",
+  title: 'BEYOND Education & Publication Studio',
   description:
-    "Create educational papers and books: illustrated covers in the Beyond style, bilingual exercises, savable templates with a ready default, and A4 print / PDF export.",
-};
+    'Professional document creation, education and academic publishing studio — locally operated, offline friendly.',
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${nunito.variable} ${sinhala.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" data-scroll-behavior="smooth" className={`${body.variable} ${display.variable} ${sinhala.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
-  );
+  )
 }

@@ -1,0 +1,184 @@
+import { createClient, type Client } from '@libsql/client'
+
+const DB_PATH = process.env.BEYOND_DB_PATH ?? 'file:/home/dulshan/Desktop/Beyond/beyon.ed/data/database/beyon.db'
+
+let client: Client | null = null
+
+export function getDb(): Client {
+  if (!client) {
+    client = createClient({ url: DB_PATH })
+  }
+  return client
+}
+
+let initPromise: Promise<void> | null = null
+
+export async function initDb(): Promise<void> {
+  if (!initPromise) {
+    initPromise = (async () => {
+      await getDb().executeMultiple(`
+        PRAGMA journal_mode = WAL;
+        PRAGMA foreign_keys = ON;
+
+        CREATE TABLE IF NOT EXISTS documents (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          type TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'draft',
+          category TEXT NOT NULL DEFAULT 'General Knowledge',
+          tags TEXT NOT NULL DEFAULT '[]',
+          favorites INTEGER NOT NULL DEFAULT 0,
+          template_id TEXT,
+          template_name TEXT,
+          author TEXT NOT NULL DEFAULT '',
+          institution TEXT,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          published_at INTEGER,
+          published_by TEXT,
+          content_json TEXT,
+          meta_json TEXT NOT NULL DEFAULT '{}',
+          created_by TEXT NOT NULL DEFAULT 'local',
+          updated_by TEXT NOT NULL DEFAULT 'local'
+        );
+        CREATE INDEX IF NOT EXISTS idx_documents_updated ON documents (updated_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_documents_status ON documents (status);
+
+        CREATE TABLE IF NOT EXISTS document_versions (
+          id TEXT PRIMARY KEY,
+          doc_id TEXT NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
+          version INTEGER NOT NULL,
+          saved_at INTEGER NOT NULL,
+          label TEXT NOT NULL DEFAULT '',
+          content_json TEXT NOT NULL,
+          author TEXT NOT NULL DEFAULT 'local',
+          UNIQUE (doc_id, version)
+        );
+        CREATE INDEX IF NOT EXISTS idx_versions_doc ON document_versions (doc_id, version DESC);
+
+        CREATE TABLE IF NOT EXISTS templates (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          description TEXT NOT NULL DEFAULT '',
+          category TEXT NOT NULL DEFAULT 'Academic Papers',
+          doc_type TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'draft',
+          is_default INTEGER NOT NULL DEFAULT 0,
+          builtin INTEGER NOT NULL DEFAULT 0,
+          config_json TEXT NOT NULL DEFAULT '{}',
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          used_count INTEGER NOT NULL DEFAULT 0
+        );
+
+        CREATE TABLE IF NOT EXISTS references (
+          id TEXT PRIMARY KEY,
+          type TEXT NOT NULL,
+          title TEXT NOT NULL,
+          authors_json TEXT NOT NULL DEFAULT '[]',
+          year INTEGER NOT NULL DEFAULT 0,
+          publisher TEXT,
+          volume TEXT,
+          issue TEXT,
+          pages TEXT,
+          doi TEXT,
+          isbn TEXT,
+          url TEXT,
+          edition TEXT,
+          verified INTEGER NOT NULL DEFAULT 0,
+          citation_key TEXT NOT NULL DEFAULT '',
+          created_at INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS citations (
+          id TEXT PRIMARY KEY,
+          reference_id TEXT NOT NULL REFERENCES references (id) ON DELETE CASCADE,
+          doc_id TEXT,
+          quote TEXT,
+          page INTEGER,
+          created_at INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS questionsets (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          doc_type TEXT NOT NULL,
+          questions_json TEXT NOT NULL DEFAULT '[]',
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS questions (
+          id TEXT PRIMARY KEY,
+          set_id TEXT NOT NULL REFERENCES questionsets (id) ON DELETE CASCADE,
+          text TEXT NOT NULL,
+          type TEXT NOT NULL DEFAULT 'short',
+          marks INTEGER NOT NULL DEFAULT 1,
+          difficulty TEXT NOT NULL DEFAULT 'medium',
+          explanation TEXT,
+          created_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_questions_set ON questions (set_id);
+
+        CREATE TABLE IF NOT EXISTS assets (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          kind TEXT NOT NULL DEFAULT 'image',
+          mime TEXT NOT NULL DEFAULT 'image/png',
+          size INTEGER NOT NULL DEFAULT 0,
+          path TEXT NOT NULL DEFAULT '',
+          data_url TEXT,
+          width INTEGER,
+          height INTEGER,
+          used_by_json TEXT NOT NULL DEFAULT '[]',
+          created_at INTEGER NOT NULL,
+          tags_json TEXT NOT NULL DEFAULT '[]'
+        );
+
+        CREATE TABLE IF NOT EXISTS exports (
+          id TEXT PRIMARY KEY,
+          doc_id TEXT,
+          doc_title TEXT NOT NULL,
+          format TEXT NOT NULL,
+          file_name TEXT NOT NULL,
+          size INTEGER,
+          status TEXT NOT NULL DEFAULT 'completed',
+          published INTEGER NOT NULL DEFAULT 0,
+          created_at INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS publications (
+          id TEXT PRIMARY KEY,
+          doc_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          venue TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'draft',
+          doi TEXT,
+          published_at INTEGER,
+          version TEXT NOT NULL DEFAULT '1.0',
+          created_at INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS app_settings (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          default_template_id TEXT,
+          autosave_interval_ms INTEGER NOT NULL DEFAULT 3000,
+          confirm_before_delete INTEGER NOT NULL DEFAULT 1,
+          auto_increment_citations INTEGER NOT NULL DEFAULT 1,
+          default_citation_style TEXT NOT NULL DEFAULT 'apa',
+          default_doc_language TEXT NOT NULL DEFAULT 'en'
+        );
+        INSERT OR IGNORE INTO app_settings (id, default_template_id, autosave_interval_ms, confirm_before_delete, auto_increment_citations, default_citation_style, default_doc_language) VALUES (1, NULL, 3000, 1, 1, 'apa', 'en');
+      `)()
+      .then(() => console.log('[beyon] SQLite database ready at', DB_PATH))
+      .catch((e: Error) => {
+        initPromise = null
+        throw e
+      })
+    })()
+    return initPromise
+  }
+  return initPromise
+}
+
+export { getDb as db }

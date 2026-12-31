@@ -1,76 +1,65 @@
 import React from 'react'
-import Link from 'next/link'
 import { motion, HTMLMotionProps } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 'dark'
+type Size = 'sm' | 'md' | 'lg'
+
 interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children' | 'href'> {
-  variant?: 'green' | 'red' | 'black' | 'white' | 'outline'
-  size?: 'sm' | 'md' | 'lg'
+  variant?: Variant
+  size?: Size
   children: React.ReactNode
   href?: string
 }
 
-const variantStyles = {
-  green: 'bg-green hover:bg-green-light text-white shadow-lg',
-  red: 'bg-red hover:bg-red-light text-white shadow-lg',
-  black: 'bg-black hover:bg-gray-800 text-white shadow-lg',
-  white: 'bg-white hover:bg-gray-100 text-black border-2 border-black shadow-lg',
-  outline: 'bg-transparent hover:bg-gray-100 text-black border-2 border-black',
+const variantStyles: Record<Variant, string> = {
+  primary:
+    'bg-accent text-white shadow-sm hover:bg-accent-strong hover:shadow-md active:translate-y-px',
+  secondary:
+    'bg-primary-dark text-white shadow-sm hover:bg-primary-dark-2 hover:shadow-md active:translate-y-px',
+  dark: 'bg-ink text-white hover:bg-text active:translate-y-px',
+  ghost: 'bg-transparent text-text-2 hover:bg-surface-2 hover:text-text',
+  danger: 'bg-danger text-white shadow-sm hover:bg-danger/90',
+  outline:
+    'bg-transparent text-text border border-border-strong hover:border-accent hover:text-accent hover:bg-accent-soft',
 }
 
-const sizeStyles = {
-  sm: 'px-6 py-2 text-sm rounded-lg',
-  md: 'px-8 py-3 text-base rounded-xl',
-  lg: 'px-10 py-4 text-lg rounded-2xl',
+const sizeStyles: Record<Size, string> = {
+  sm: 'px-3.5 py-2 text-xs rounded-lg',
+  md: 'px-5 py-2.5 text-[13px] rounded-xl',
+  lg: 'px-6 py-3 text-sm rounded-xl',
 }
 
 export default function Button({
-  variant = 'green',
+  variant = 'primary',
   size = 'md',
   className,
   children,
   href,
   ...props
 }: ButtonProps) {
-  const buttonContent = (
-    <>
-      {children}
-    </>
+  const classes = cn(
+    'inline-flex items-center justify-center gap-2 font-semibold tracking-[0.01em] transition-all duration-200',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
+    'disabled:opacity-50 disabled:pointer-events-none',
+    variantStyles[variant],
+    sizeStyles[size],
+    className
   )
+
+  const content = <span className="inline-flex items-center gap-2">{children}</span>
 
   if (href) {
     return (
-      <Link href={href} className="inline-block">
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className={cn(
-            'font-bold transition-all duration-200',
-            variantStyles[variant],
-            sizeStyles[size],
-            className
-          )}
-          {...props}
-        >
-          {buttonContent}
-        </motion.button>
-      </Link>
+      <a href={href} className={classes}>
+        {content}
+      </a>
     )
   }
 
   return (
-    <motion.button
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      className={cn(
-        'font-bold transition-all duration-200',
-        variantStyles[variant],
-        sizeStyles[size],
-        className
-      )}
-      {...props}
-    >
-      {buttonContent}
+    <motion.button whileHover={{ y: -1 }} whileTap={{ scale: 0.985 }} className={classes} {...props}>
+      {content}
     </motion.button>
   )
 }

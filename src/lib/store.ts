@@ -234,10 +234,10 @@ export function createBook(template: Template): Book {
   const now = Date.now()
   const book: Book = {
     id: uid(),
-    kind: template.sampleKind,
+    kind: template.sampleKind ?? 'book',
     title: template.sampleKind === 'book' ? 'Untitled Book' : 'Untitled Paper',
-    grade: template.cover.subtitle,
-    author: template.cover.authorLabel,
+    grade: template.cover?.subtitle ?? '',
+    author: template.cover?.authorLabel ?? '',
     cover: JSON.parse(JSON.stringify(template.cover)),
     inner: JSON.parse(JSON.stringify(template.inner)),
     sections: [{ id: uid(), title: 'Section I', subtitle: '', blocks: [] }],
