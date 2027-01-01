@@ -52,6 +52,7 @@ export default function LibraryPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [bulkDeleteTarget, setBulkDeleteTarget] = useState<Document[] | null>(null)
   const [detailDoc, setDetailDoc] = useState<Document | null>(null)
+  const [confirmBeforeDelete, setConfirmBeforeDelete] = useState(true)
   const [createOpen, setCreateOpen] = useState(false)
   const [creating, setCreating] = useState(false)
   const [createTitle, setCreateTitle] = useState('')
@@ -71,6 +72,19 @@ export default function LibraryPage() {
     }
     load()
   }, [sort, toast])
+
+  useEffect(() => {
+    let cancelled = false
+    api.settings
+      .get()
+      .then((settings) => {
+        if (!cancelled) setConfirmBeforeDelete(settings.confirmBeforeDelete !== false)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const filtered = useMemo(() => {
     let list = documents
@@ -168,8 +182,19 @@ export default function LibraryPage() {
     }
   }
 
+  function requestDelete(doc: Document) {
+    if (confirmBeforeDelete) setDeleting(doc)
+    else void remove(doc)
+  }
+
   function requestBulkDelete() {
-    setBulkDeleteTarget(documents.filter((d) => selected.has(d.id)))
+    const targets = documents.filter((d) => selected.has(d.id))
+    if (targets.length === 0) return
+    if (confirmBeforeDelete) setBulkDeleteTarget(targets)
+    else {
+      targets.forEach((d) => void remove(d))
+      setSelected(new Set())
+    }
   }
 
   async function remove(doc: Document) {
@@ -502,7 +527,7 @@ export default function LibraryPage() {
                     <button
                       type="button"
                       title="Delete"
-                      onClick={() => setDeleting(d)}
+                      onClick={() => requestDelete(d)}
                       className="ml-auto rounded-lg p-2 text-text-2 hover:bg-danger-soft hover:text-danger"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -602,7 +627,7 @@ export default function LibraryPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setDeleting(d)}
+                        onClick={() => requestDelete(d)}
                         title="Delete"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -711,7 +736,7 @@ export default function LibraryPage() {
               <Button variant="outline" size="sm" onClick={() => toggleArchive(detailDoc)}>
                 {detailDoc.status === 'archived' ? 'Unarchive' : 'Archive'}
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setDeleting(detailDoc)}>
+              <Button variant="outline" size="sm" onClick={() => requestDelete(detailDoc)}>
                 Delete
               </Button>
             </div>
