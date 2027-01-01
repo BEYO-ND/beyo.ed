@@ -121,30 +121,16 @@ export default function StudioPage() {
     }
   }
 
-  async function createDocFromSet() {
+  async function createDocFromSet(set: QuestionSet) {
     try {
       const created = await api.documents.create({
-        type: 'question-paper',
-        title: setName,
+        type: set.docType ?? 'question-paper',
+        title: set.name,
         category: 'Education',
-        content: {
-          type: 'doc',
-          content: [{ type: 'paragraph', content: [{ type: 'text', text: setName }] }],
-        },
-        meta: {
-          subject: setName,
-          grade: 'Grade 10',
-          academicLevel: 'high-school',
-          durationMinutes: 60,
-        },
       })
-      const setId = (created as any).document?.id ?? (created as any).id
-      // Link set to document via question set id stored in meta
-      void setId
-      setSetEditorOpen(false)
-      router.push(`/editor/${(created as any).document?.id ?? (created as any).id}`)
+      router.push(`/editor/${created.id}`)
     } catch {
-      toast('Could not create the question paper document.', 'error')
+      toast('Could not create document from question set.', 'error')
     }
   }
 
@@ -239,7 +225,7 @@ export default function StudioPage() {
                   <Button size="sm" variant="outline" onClick={() => startEditSet(s)}>
                     Edit
                   </Button>
-                  <Button size="sm" variant="primary" onClick={() => quickCreate('question-paper')}>
+                  <Button size="sm" variant="primary" onClick={() => createDocFromSet(s)}>
                     Use in document
                   </Button>
                 </div>
