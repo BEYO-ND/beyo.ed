@@ -320,51 +320,54 @@ export default function Dashboard() {
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {documents.slice(0, 6).map((d, i) => (
-              <motion.div
-                key={d.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: i * 0.03 }}
-              >
-                <Link
-                  href={`/editor/${d.id}`}
-                  className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/35 hover:shadow-md"
+            {[...documents]
+              .sort((a, b) => b.updatedAt - a.updatedAt)
+              .slice(0, 6)
+              .map((d, i) => (
+                <motion.div
+                  key={d.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, delay: i * 0.03 }}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-display text-[1.2rem] font-semibold leading-snug tracking-tight text-ink group-hover:text-accent-strong">
-                        {d.title}
-                      </p>
-                      <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-3">
-                        {d.type.replace(/-/g, ' ')}{' '}
-                        <span className="mx-1 text-border-strong">·</span> {d.category}
-                      </p>
+                  <Link
+                    href={`/editor/${d.id}`}
+                    className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/35 hover:shadow-md"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-display text-[1.2rem] font-semibold leading-snug tracking-tight text-ink group-hover:text-accent-strong">
+                          {d.title}
+                        </p>
+                        <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-3">
+                          {d.type.replace(/-/g, ' ')}{' '}
+                          <span className="mx-1 text-border-strong">·</span> {d.category}
+                        </p>
+                      </div>
+                      <Badge
+                        variant={
+                          d.status === 'published'
+                            ? 'accent'
+                            : d.status === 'draft'
+                              ? 'outline'
+                              : 'amber'
+                        }
+                      >
+                        {d.status}
+                      </Badge>
                     </div>
-                    <Badge
-                      variant={
-                        d.status === 'published'
-                          ? 'accent'
-                          : d.status === 'draft'
-                            ? 'outline'
-                            : 'amber'
-                      }
-                    >
-                      {d.status}
-                    </Badge>
-                  </div>
-                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 mt-5 text-[12px] text-text-2">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-text-3" />
-                      Edited {timeAgo(d.updatedAt)}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-medium text-accent opacity-0 transition group-hover:opacity-100">
-                      Open <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
+                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 mt-5 text-[12px] text-text-2">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-text-3" />
+                        Edited {timeAgo(d.updatedAt)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-medium text-accent opacity-0 transition group-hover:opacity-100">
+                        Continue editing <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
           </div>
         )}
       </section>
