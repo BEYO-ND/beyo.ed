@@ -8,6 +8,7 @@ import {
   Archive,
   Copy,
   Download,
+  Info,
   LayoutGrid,
   List,
   Pencil,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react'
 import { api } from '@/lib/api'
 import { createDocument } from '@/lib/createDoc'
+import { docToPlainText } from '@/lib/editorUtils'
 import type { DocStatus, Document, DocType } from '@/lib/types'
 import { ALL_DOC_TYPES } from '@/lib/types'
 import Button from '@/components/ui/Button'
@@ -48,6 +50,7 @@ export default function LibraryPage() {
   const [renameValue, setRenameValue] = useState('')
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [bulkDeleteTarget, setBulkDeleteTarget] = useState<Document[] | null>(null)
+  const [detailDoc, setDetailDoc] = useState<Document | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [creating, setCreating] = useState(false)
   const [createTitle, setCreateTitle] = useState('')
@@ -440,6 +443,14 @@ export default function LibraryPage() {
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
+                      title="Detail"
+                      onClick={() => setDetailDoc(d)}
+                      className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-accent"
+                    >
+                      <Info className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
                       title="Edit"
                       onClick={() => router.push(`/editor/${d.id}`)}
                       className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-accent"
@@ -514,6 +525,14 @@ export default function LibraryPage() {
                       <Button
                         variant="outline"
                         size="sm"
+                        onClick={() => setDetailDoc(d)}
+                        title="Detail"
+                      >
+                        <Info className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => router.push(`/editor/${d.id}`)}
                         title="Open"
                       >
@@ -574,10 +593,105 @@ export default function LibraryPage() {
       <ConfirmModal
         open={!!deleting}
         onClose={() => setDeleting(null)}
-        onConfirm={() => deleting && remove(deleting)}
+        onConfirm={() => {
+          if (deleting) remove(deleting)
+          setDetailDoc(null)
+        }}
         title="Delete document"
         message={`Permanently delete “${deleting?.title}”? This cannot be undone.`}
       />
+
+      {detailDoc && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setDetailDoc(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-ink">
+                {detailDoc.title}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setDetailDoc(null)}
+                className="rounded-lg p-1 text-text-2 hover:bg-surface-2"
+                aria-label="Close details"
+              >
+                ×
+              </button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1">
+              <Badge variant="outline">{detailDoc.type.replace(/-/g, ' ')}</Badge>
+              <Badge
+                variant={
+                  detailDoc.status === 'published'
+                    ? 'accent'
+                    : detailDoc.status === 'archived'
+                      ? 'amber'
+                      : 'outline'
+                }
+              >
+                {detailDoc.status}
+              </Badge>
+            </div>
+            <dl className="mt-4 space-y-1 text-sm">
+              <div className="flex gap-2">
+                <dt className="w-20 font-semibold text-text-2">Author</dt>
+                <dd>{detailDoc.author || '—'}</dd>
+              </div>
+              {detailDoc.institution ? (
+                <div className="flex gap-2">
+                  <dt className="w-20 font-semibold text-text-2">Institution</dt>
+                  <dd>{detailDoc.institution}</dd>
+                </div>
+              ) : null}
+              <div className="flex gap-2">
+                <dt className="w-20 font-semibold text-text-2">Category</dt>
+                <dd>{detailDoc.category}</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt className="w-20 font-semibold text-text-2">Tags</dt>
+                <dd>{detailDoc.tags.join(', ') || '—'}</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt className="w-20 font-semibold text-text-2">Created</dt>
+                <dd>{new Date(detailDoc.createdAt).toLocaleDateString()}</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt className="w-20 font-semibold text-text-2">Updated</dt>
+                <dd>{new Date(detailDoc.updatedAt).toLocaleDateString()}</dd>
+              </div>
+            </dl>
+            <h3 className="mt-4 font-display text-sm font-bold uppercase tracking-wide text-text-2">
+              Content preview
+            </h3>
+            <div className="mt-1 max-h-64 overflow-y-auto rounded-xl border border-border bg-bg p-3 text-sm whitespace-pre-wrap">
+              {docToPlainText(detailDoc.content) || 'No content yet.'}
+            </div>
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => router.push(`/editor/${detailDoc.id}`)}
+              >
+                Open in editor
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => duplicate(detailDoc)}>
+                Duplicate
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => toggleArchive(detailDoc)}>
+                {detailDoc.status === 'archived' ? 'Unarchive' : 'Archive'}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setDeleting(detailDoc)}>
+                Delete
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ConfirmModal
         open={!!bulkDeleteTarget}
