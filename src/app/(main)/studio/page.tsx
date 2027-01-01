@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { api } from '@/lib/api'
 import { createDocument } from '@/lib/createDoc'
+import { starterContentFor } from '@/lib/starterContent'
 import { EDUCATIONAL_DOC_TYPES } from '@/lib/types'
 import type { DocType, Document, Question, QuestionSet } from '@/lib/types'
 import Button from '@/components/ui/Button'
@@ -62,7 +63,11 @@ export default function StudioPage() {
 
   async function quickCreate(type: DocType) {
     try {
-      const doc = await createDocument({ type, category: 'Education' })
+      const doc = await createDocument({
+        type,
+        category: 'Education',
+        content: starterContentFor(type) ?? undefined,
+      })
       toast('Educational document created.')
       router.push(`/editor/${doc.id}`)
     } catch {
@@ -179,6 +184,39 @@ export default function StudioPage() {
               <span className="mt-3 block text-sm font-bold text-text group-hover:text-accent">
                 {t.replace(/-/g, ' ')}
               </span>
+            </motion.button>
+          ))}
+        </div>
+      </section>
+
+      {/* Builders */}
+      <section>
+        <div className="mb-5">
+          <p className="section-kicker">Builders</p>
+          <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink">
+            Structured starter builders
+          </h2>
+          <p className="mt-1 text-sm text-text-2">
+            Lesson, worksheet and question paper builders with a structured block layout.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {(['lesson-notes', 'worksheet', 'question-paper'] as DocType[]).map((t) => (
+            <motion.button
+              key={t}
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => quickCreate(t)}
+              className="group rounded-2xl border border-border bg-surface p-4 text-left transition hover:border-accent hover:shadow-md"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                <GraduationCap className="h-5 w-5" />
+              </span>
+              <span className="mt-3 block text-sm font-bold text-text group-hover:text-ink">
+                {t.replace(/-/g, ' ')}
+              </span>
+              <span className="mt-1 block text-xs text-text-2">Structured starter blocks</span>
             </motion.button>
           ))}
         </div>
