@@ -4,7 +4,19 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { Archive, Copy, Download, LayoutGrid, List, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
+import {
+  Archive,
+  Copy,
+  Download,
+  LayoutGrid,
+  List,
+  Pencil,
+  Plus,
+  Search,
+  Star,
+  Tag,
+  Trash2,
+} from 'lucide-react'
 import { api } from '@/lib/api'
 import { createDocument } from '@/lib/createDoc'
 import type { DocStatus, Document, DocType } from '@/lib/types'
@@ -34,6 +46,8 @@ export default function LibraryPage() {
   const [deleting, setDeleting] = useState<Document | null>(null)
   const [renaming, setRenaming] = useState<Document | null>(null)
   const [renameValue, setRenameValue] = useState('')
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [bulkDeleteTarget, setBulkDeleteTarget] = useState<Document[] | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [creating, setCreating] = useState(false)
   const [createTitle, setCreateTitle] = useState('')
@@ -85,6 +99,67 @@ export default function LibraryPage() {
   const docTypes = useMemo(() => {
     return Array.from(new Set(documents.map((d) => d.type))).sort()
   }, [documents])
+
+  const filteredIds = filtered.map((d) => d.id)
+  const allFilteredSelected = filteredIds.length > 0 && filteredIds.every((id) => selected.has(id))
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function toggleSelectAll() {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (allFilteredSelected) filteredIds.forEach((id) => next.delete(id))
+      else filteredIds.forEach((id) => next.add(id))
+      return next
+    })
+  }
+
+  async function bulkArchiveSelected() {
+    const targets = documents.filter((d) => selected.has(d.id))
+    if (targets.length === 0) return
+    try {
+      for (const doc of targets) {
+        const status = doc.status === 'archived' ? 'draft' : 'archived'
+        const updated = await api.documents.update(doc.id, { status })
+        setDocuments((prev) => prev.map((d) => (d.id === doc.id ? updated : d)))
+      }
+      toast('Archive action applied.')
+    } catch {
+      toast('Archive failed.', 'error')
+    }
+  }
+
+  async function bulkTagSelected() {
+    const tag = window.prompt('Tag to add (comma separated for multiple tags)')
+    if (!tag) return
+    const tags = tag
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean)
+    const targets = documents.filter((d) => selected.has(d.id))
+    if (targets.length === 0) return
+    try {
+      for (const doc of targets) {
+        const next = Array.from(new Set([...doc.tags, ...tags]))
+        const updated = await api.documents.update(doc.id, { tags: next })
+        setDocuments((prev) => prev.map((d) => (d.id === doc.id ? updated : d)))
+      }
+      toast('Tags updated.')
+    } catch {
+      toast('Tag failed.', 'error')
+    }
+  }
+
+  function requestBulkDelete() {
+    setBulkDeleteTarget(documents.filter((d) => selected.has(d.id)))
+  }
 
   async function remove(doc: Document) {
     try {
@@ -175,7 +250,14 @@ export default function LibraryPage() {
             you left off.
           </p>
         </div>
-        <Button onClick={() => { setCreateTitle(''); setCreateType('research-paper'); setCreateCategory('General Knowledge'); setCreateOpen(true) }}>
+        <Button
+          onClick={() => {
+            setCreateTitle('')
+            setCreateType('research-paper')
+            setCreateCategory('General Knowledge')
+            setCreateOpen(true)
+          }}
+        >
           <span className="inline-flex items-center gap-2">
             <Plus className="h-4 w-4" /> New document
           </span>
@@ -243,6 +325,10 @@ export default function LibraryPage() {
           />
           <Star className="h-4 w-4 text-amber-400" /> Favorites
         </label>
+        <label className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text">
+          <input type="checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
+          Select all
+        </label>
         <div className="flex rounded-xl border border-border">
           <button
             type="button"
@@ -263,6 +349,26 @@ export default function LibraryPage() {
         </div>
       </div>
 
+      {selected.size > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-surface p-3">
+          <span className="text-sm font-semibold text-text-2">
+            {selected.size} document(s) selected
+          </span>
+          <Button variant="outline" size="sm" onClick={bulkArchiveSelected}>
+            <Archive className="h-4 w-4" /> Archive
+          </Button>
+          <Button variant="outline" size="sm" onClick={bulkTagSelected}>
+            <Tag className="h-4 w-4" /> Tag
+          </Button>
+          <Button variant="outline" size="sm" onClick={requestBulkDelete}>
+            <Trash2 className="h-4 w-4" /> Delete
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setSelected(new Set())}>
+            Clear selection
+          </Button>
+        </div>
+      )}
+
       {loading ? (
         <Card>
           <p className="text-sm text-text-2">Loading library…</p>
@@ -282,6 +388,14 @@ export default function LibraryPage() {
               className="group"
             >
               <Card className="flex h-full flex-col gap-3">
+                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-2">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(d.id)}
+                    onChange={() => toggleSelect(d.id)}
+                  />
+                  Select
+                </label>
                 <div className="flex items-start justify-between gap-2">
                   <Badge variant="outline">{d.type.replace(/-/g, ' ')}</Badge>
                   <button
@@ -308,7 +422,15 @@ export default function LibraryPage() {
                 </div>
                 <div className="mt-auto space-y-3 border-t border-border pt-3">
                   <div className="flex items-center justify-between">
-                    <Badge variant={d.status === 'published' ? 'accent' : d.status === 'archived' ? 'amber' : 'outline'}>
+                    <Badge
+                      variant={
+                        d.status === 'published'
+                          ? 'accent'
+                          : d.status === 'archived'
+                            ? 'amber'
+                            : 'outline'
+                      }
+                    >
                       {d.status}
                     </Badge>
                     <span className="text-xs text-text-3">
@@ -316,10 +438,38 @@ export default function LibraryPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button type="button" title="Edit" onClick={() => router.push(`/editor/${d.id}`)} className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-accent"><Pencil className="h-4 w-4" /></button>
-                    <button type="button" title="Duplicate" onClick={() => duplicate(d)} className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-accent"><Copy className="h-4 w-4" /></button>
-                    <button type="button" title={d.status === 'archived' ? 'Unarchive' : 'Archive'} onClick={() => toggleArchive(d)} className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-amber-600"><Archive className="h-4 w-4" /></button>
-                    <button type="button" title="Delete" onClick={() => setDeleting(d)} className="ml-auto rounded-lg p-2 text-text-2 hover:bg-danger-soft hover:text-danger"><Trash2 className="h-4 w-4" /></button>
+                    <button
+                      type="button"
+                      title="Edit"
+                      onClick={() => router.push(`/editor/${d.id}`)}
+                      className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-accent"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Duplicate"
+                      onClick={() => duplicate(d)}
+                      className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-accent"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      title={d.status === 'archived' ? 'Unarchive' : 'Archive'}
+                      onClick={() => toggleArchive(d)}
+                      className="rounded-lg p-2 text-text-2 hover:bg-surface-2 hover:text-amber-600"
+                    >
+                      <Archive className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Delete"
+                      onClick={() => setDeleting(d)}
+                      className="ml-auto rounded-lg p-2 text-text-2 hover:bg-danger-soft hover:text-danger"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
               </Card>
@@ -331,6 +481,7 @@ export default function LibraryPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-surface-2 text-xs uppercase tracking-wide text-text-2">
               <tr>
+                <th className="px-4 py-3">Select</th>
                 <th className="px-4 py-3">Title</th>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Status</th>
@@ -341,6 +492,13 @@ export default function LibraryPage() {
             <tbody>
               {filtered.map((d) => (
                 <tr key={d.id} className="border-t border-border">
+                  <td className="px-4 py-3">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(d.id)}
+                      onChange={() => toggleSelect(d.id)}
+                    />
+                  </td>
                   <td className="px-4 py-3 font-bold text-text">{d.title}</td>
                   <td className="px-4 py-3 text-text-2">{d.type}</td>
                   <td className="px-4 py-3">
@@ -421,6 +579,18 @@ export default function LibraryPage() {
         message={`Permanently delete “${deleting?.title}”? This cannot be undone.`}
       />
 
+      <ConfirmModal
+        open={!!bulkDeleteTarget}
+        onClose={() => setBulkDeleteTarget(null)}
+        onConfirm={() => {
+          bulkDeleteTarget?.forEach((d) => remove(d))
+          setSelected(new Set())
+          setBulkDeleteTarget(null)
+        }}
+        title="Delete documents"
+        message={`Permanently delete ${bulkDeleteTarget?.length ?? 0} selected document(s)? This cannot be undone.`}
+      />
+
       {renaming && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
@@ -447,28 +617,62 @@ export default function LibraryPage() {
       )}
 
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => !creating && setCreateOpen(false)}>
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 className="mb-4 font-display text-xl font-semibold tracking-tight text-ink">Create document</h2>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => !creating && setCreateOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="mb-4 font-display text-xl font-semibold tracking-tight text-ink">
+              Create document
+            </h2>
             <div className="space-y-3">
               <label className="block text-xs font-bold uppercase tracking-wide text-text-2">
                 Title
-                <Input value={createTitle} onChange={(e) => setCreateTitle(e.target.value)} placeholder="Untitled document" className="mt-1" />
+                <Input
+                  value={createTitle}
+                  onChange={(e) => setCreateTitle(e.target.value)}
+                  placeholder="Untitled document"
+                  className="mt-1"
+                />
               </label>
               <label className="block text-xs font-bold uppercase tracking-wide text-text-2">
                 Type
-                <select value={createType} onChange={(e) => setCreateType(e.target.value as DocType)} className="mt-1 w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm font-semibold text-text">
-                  {ALL_DOC_TYPES.map((t) => <option key={t} value={t}>{t.replace(/-/g, ' ')}</option>)}
+                <select
+                  value={createType}
+                  onChange={(e) => setCreateType(e.target.value as DocType)}
+                  className="mt-1 w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm font-semibold text-text"
+                >
+                  {ALL_DOC_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t.replace(/-/g, ' ')}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="block text-xs font-bold uppercase tracking-wide text-text-2">
                 Category
-                <Input value={createCategory} onChange={(e) => setCreateCategory(e.target.value)} className="mt-1" />
+                <Input
+                  value={createCategory}
+                  onChange={(e) => setCreateCategory(e.target.value)}
+                  className="mt-1"
+                />
               </label>
             </div>
             <div className="mt-6 flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setCreateOpen(false)} disabled={creating}>Cancel</Button>
-              <Button size="sm" onClick={submitCreate} disabled={creating}>{creating ? 'Creating…' : 'Create & open'}</Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCreateOpen(false)}
+                disabled={creating}
+              >
+                Cancel
+              </Button>
+              <Button size="sm" onClick={submitCreate} disabled={creating}>
+                {creating ? 'Creating…' : 'Create & open'}
+              </Button>
             </div>
           </div>
         </div>
