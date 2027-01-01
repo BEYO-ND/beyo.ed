@@ -108,6 +108,12 @@ export const api = {
     update: (id: string, patch: Partial<Template>) =>
       request<Template>(`/api/templates/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
     remove: (id: string) => request<{ ok: boolean }>(`/api/templates/${id}`, { method: 'DELETE' }),
+    use: async (id: string) => {
+      const res = await request<{ template: Template } | Template>(`/api/templates/${id}/use`, {
+        method: 'POST',
+      })
+      return (res as { template?: Template }).template ?? (res as Template)
+    },
   },
   references: {
     list: (params: { type?: string; verified?: boolean } = {}) => {

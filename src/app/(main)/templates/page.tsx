@@ -23,6 +23,9 @@ export default function TemplatesPage() {
   const [newName, setNewName] = useState('')
   const [newDesc, setNewDesc] = useState('')
   const [preview, setPreview] = useState<Template | null>(null)
+  const [editing, setEditing] = useState<Template | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editDesc, setEditDesc] = useState('')
 
   async function load() {
     const res = await api.templates.list()
@@ -157,14 +160,20 @@ export default function TemplatesPage() {
                 )}
               </div>
               <p className="mt-2 text-sm text-text-2">{t.description}</p>
+              <p className="mt-1 text-xs font-semibold text-text-3">Used {t.usedCount} time(s)</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button
                   size="sm"
                   variant="primary"
-                  onClick={() => {
-                    createDocument({ type: (t.docType || 'textbook') as never }).then((d) =>
+                  onClick={async () => {
+                    try {
+                      await api.templates.use(t.id)
+                      const d = await createDocument({ type: (t.docType || 'textbook') as never })
+                      await load()
                       router.push(`/editor/${d.id}`)
-                    )
+                    } catch {
+                      toast('Could not use template.', 'error')
+                    }
                   }}
                 >
                   <Wand2 className="h-3.5 w-3.5" /> Use
@@ -174,6 +183,17 @@ export default function TemplatesPage() {
                     <Star className="h-3.5 w-3.5" /> Set default
                   </Button>
                 )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setEditing(t)
+                    setEditName(t.name)
+                    setEditDesc(t.description)
+                  }}
+                >
+                  Edit
+                </Button>
                 <Button size="sm" variant="outline" onClick={() => duplicate(t)}>
                   <Copy className="h-3.5 w-3.5" /> Duplicate
                 </Button>
@@ -256,6 +276,59 @@ export default function TemplatesPage() {
                 {preview?.config?.cover?.author ?? 'Author'}
               </p>
             </div>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit template">
+        <div className="space-y-4">
+          <label className="block">
+            <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-text-2">
+              Name
+            </span>
+            <input
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-text-2">
+              Description
+            </span>
+            <input
+              value={editDesc}
+              onChange={(e) => setEditDesc(e.target.value)}
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              onClick={async () => {
+                if (!editing) return
+                if (!editName.trim()) {
+                  toast('Template name cannot be empty.', 'error')
+                  return
+                }
+                try {
+                  await api.templates.update(editing.id, {
+                    name: editName.trim(),
+                    description: editDesc,
+                  })
+                  setEditing(null)
+                  await load()
+                  toast('Template updated.')
+                } catch {
+                  toast('Could not update template.', 'error')
+                }
+              }}
+            >
+              Save
+            </Button>
           </div>
         </div>
       </Modal>
