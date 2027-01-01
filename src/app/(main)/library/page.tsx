@@ -42,6 +42,7 @@ export default function LibraryPage() {
   const [status, setStatus] = useState<DocStatus | 'all'>('all')
   const [type, setType] = useState<DocType | 'all'>('all')
   const [category, setCategory] = useState('all')
+  const [tagFilter, setTagFilter] = useState('all')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [sort, setSort] = useState<'updated' | 'created' | 'title'>('updated')
   const [view, setView] = useState<ViewMode>('grid')
@@ -76,6 +77,7 @@ export default function LibraryPage() {
     if (status !== 'all') list = list.filter((d) => d.status === status)
     if (type !== 'all') list = list.filter((d) => d.type === type)
     if (category !== 'all') list = list.filter((d) => d.category === category)
+    if (tagFilter !== 'all') list = list.filter((d) => d.tags.includes(tagFilter))
     if (favoritesOnly) list = list.filter((d) => d.favorites)
     const q = search.trim().toLowerCase()
     if (q) {
@@ -91,7 +93,7 @@ export default function LibraryPage() {
     else if (sort === 'created') sorted.sort((a, b) => b.createdAt - a.createdAt)
     else sorted.sort((a, b) => b.updatedAt - a.updatedAt)
     return sorted
-  }, [documents, search, status, type, category, favoritesOnly, sort])
+  }, [documents, search, status, type, category, tagFilter, favoritesOnly, sort])
 
   const categories = useMemo(() => {
     const set = new Set<string>()
@@ -101,6 +103,12 @@ export default function LibraryPage() {
 
   const docTypes = useMemo(() => {
     return Array.from(new Set(documents.map((d) => d.type))).sort()
+  }, [documents])
+
+  const tags = useMemo(() => {
+    const set = new Set<string>()
+    documents.forEach((d) => d.tags.forEach((t) => set.add(t)))
+    return Array.from(set).sort()
   }, [documents])
 
   const filteredIds = filtered.map((d) => d.id)
@@ -308,6 +316,18 @@ export default function LibraryPage() {
           {categories.map((c) => (
             <option key={c} value={c}>
               {c === 'all' ? 'All categories' : c}
+            </option>
+          ))}
+        </select>
+        <select
+          value={tagFilter}
+          onChange={(e) => setTagFilter(e.target.value)}
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold text-text"
+        >
+          <option value="all">All tags</option>
+          {tags.map((t) => (
+            <option key={t} value={t}>
+              {t}
             </option>
           ))}
         </select>
